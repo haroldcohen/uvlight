@@ -72,7 +72,7 @@ private-networks = "deny"         # private, CGNAT, loopback, link-local, NAT64
 # Unknown topics or bundles, and sites denied by a deny rule below, are rejected.
 [smart.safe-websearch]
 topics = [
- "cybersecurity",
+    "cybersecurity",
 ]
 bundles = []
 
@@ -104,7 +104,7 @@ version = "24"
 # A host can't be allowed if a deny rule covers it.
 [policy.network.hosts]
 allow = [
- "api.anthropic.com",
+    "api.anthropic.com",
 ]
 deny = []
 
@@ -117,30 +117,34 @@ deny = []
 [policy.network.http.rules.allow]
 any = []
 get = [
- {host = "api.github.com:443"},
- # GO
- {host = "storage.googleapis.com:443", path = "/proxy-golang-org-prod/**"}
+    { host = "api.github.com:443" },
+    # GO
+    { host = "storage.googleapis.com:443", path = "/proxy-golang-org-prod/**" },
+    # ub-mode tools: tree-sitter-language-pack 1.9.1 parser download
+    { host = "github.com:443", path = "/kreuzberg-dev/tree-sitter-language-pack/releases/download/v1.9.1/**" },
+    { host = "github.com:443", path = "/xberg-io/tree-sitter-language-pack/releases/download/v1.9.1/**" },
+    { host = "release-assets.githubusercontent.com:443", path = "/github-production-release-asset/820491775/**" },
 ]
 head = [
- {host = "api.github.com:443"},
+    { host = "api.github.com:443" },
 ]
 options = []
 delete = []
 put = []
 post = [
- {host = "api.github.com:443", path = "/graphql"},
+    { host = "api.github.com:443", path = "/graphql" },
 ]
 patch = []
 # REST writes limited to this repository
 3p = [
- {host = "api.github.com:443", path = "/repos/$OWNER/$REPO/**"},
+    { host = "api.github.com:443", path = "/repos/$OWNER/$REPO/**" },
 ]
 3pd = []
 
 [policy.network.http.rules.deny]
 any = [
- {host = "api.github.com", path = "/gists/**"},
- {host = "discord.com", path = "/api/webhooks/**"},
+    { host = "api.github.com", path = "/gists/**" },
+    { host = "discord.com", path = "/api/webhooks/**" },
 ]
 get = []
 head = []
