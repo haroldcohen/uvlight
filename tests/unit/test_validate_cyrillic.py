@@ -3,6 +3,7 @@ from hamcrest import assert_that, equal_to
 
 from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
 from patdown.core.validate import validate_text
 
 
@@ -23,16 +24,23 @@ def test_validate_text_should_accept_clean_cyrillic_text(
 
 
 @pytest.mark.parametrize(
-    "text",
+    ("text", "expected_injection_error"),
     [
-        "p\u0430ypal",
-        "p\u0430ypal.com",
-        "pa\u1d2b"
+        ("p\u0430ypal", InjectionError("Cyrillic characters detected", hits=[
+            ScanHit(index=1, char="\u0430", codepoint=f"U+{ord("\u0430"):04X}")
+        ])),
+        ("p\u0430ypal.com", InjectionError("Cyrillic characters detected", hits=[
+            ScanHit(index=1, char="\u0430", codepoint=f"U+{ord("\u0430"):04X}")
+        ])),
+        ("pa\u1d2b", InjectionError("Cyrillic characters detected", hits=[
+            ScanHit(index=2, char="\u1d2b", codepoint=f"U+{ord("\u1d2b"):04X}")
+        ]))
     ]
 )
 def test_validate_text_should_detect_cyrillic_homoglyph(
         text: str,
+        expected_injection_error: InjectionError,
 ) -> None:
-    expected = Left(value=InjectionError("Cyrillic characters detected"))
+    expected = Left(value=expected_injection_error)
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))

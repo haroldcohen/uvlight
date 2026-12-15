@@ -2,12 +2,20 @@ import regex
 
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
 
-MIXED_CYRILLIC_RE = regex.compile(r"\b(?=\w*\p{Latin})(?=\w*\p{Cyrillic})\w+\b")
+MIXED_CYRILLIC_RE = regex.compile(r"(?<=\p{Latin}\w*)\p{Cyrillic}|\p{Cyrillic}(?=\w*\p{Latin})")
 
 
 def scan_cyrillic(text: str) -> Either[InjectionError, str]:
     match = MIXED_CYRILLIC_RE.search(text)
     if match:
-        return Left(InjectionError("Cyrillic characters detected"))
+        index = match.start()
+        char = text[match.start()]
+        return Left(
+            InjectionError(
+                "Cyrillic characters detected",
+                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+            )
+        )
     return Right(value=text)
