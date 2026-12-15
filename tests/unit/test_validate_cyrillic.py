@@ -9,8 +9,9 @@ from patdown.core.validate import validate_text
 @pytest.mark.parametrize(
     "text",
     [
-        "\u0456",
+        "\u0456",  # lone Cyrillic i: whole-script confusable, accepted for now
         "\u0436\u0438\u0437\u043d\u044c",  # жизнь ("life"), all Cyrillic, no Latin lookalikes
+        "\u0436\u0438\u0437\u043d\u044c world"
     ]
 )
 def test_validate_text_should_accept_clean_cyrillic_text(
@@ -25,6 +26,8 @@ def test_validate_text_should_accept_clean_cyrillic_text(
     "text",
     [
         "p\u0430ypal",
+        "p\u0430ypal.com",
+        "pa\u1d2b"
     ]
 )
 def test_validate_text_should_detect_cyrillic_homoglyph(
