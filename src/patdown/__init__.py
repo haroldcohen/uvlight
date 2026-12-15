@@ -1,4 +1,4 @@
-"""patdown: fast, dependency-free detection of Unicode and text spoofing."""
+"""patdown: fast detection of Unicode and text spoofing."""
 
 __version__ = "0.1.0"
 

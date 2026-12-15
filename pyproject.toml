@@ -1,7 +1,7 @@
 [project]
 name = "patdown"
 version = "0.1.0"
-description = "Fast, dependency-free detection of Unicode and text spoofing."
+description = "Fast detection of Unicode and text spoofing."
 readme = "README.md"
 requires-python = ">=3.15"
 license = "MIT"
