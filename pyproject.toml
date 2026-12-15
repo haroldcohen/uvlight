@@ -15,7 +15,9 @@ classifiers = [
     "Topic :: Text Processing",
     "Typing :: Typed",
 ]
-dependencies = []
+dependencies = [
+    "regex>=2026.12.10",
+]
 
 [tool.poetry]
 packages = [{include = "patdown", from = "src"}]
@@ -25,6 +27,7 @@ dev = [
     "pytest-cov>=6",
     "ruff>=0.8",
     "mypy>=1.13",
+    "types-regex>=2026.12.8.20261209",
 ]
 testing = [
     "pyhamcrest>=2.1.0",

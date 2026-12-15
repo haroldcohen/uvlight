@@ -24,8 +24,8 @@ def test_validate_text_should_accept_clean_latin_text(
 @pytest.mark.parametrize(
     "text",
     [
-        "Ԁ",
-        "і",  # noqa: RUF001 - deliberate Cyrillic homoglyph
+        "\u0456",  # noqa: RUF001 - deliberate Cyrillic homoglyph
+        "p\u0430ypal",  # noqa: RUF001 - deliberate Cyrillic homoglyph
     ]
 )
 def test_validate_text_should_detect_cyrillic_homoglyph(
