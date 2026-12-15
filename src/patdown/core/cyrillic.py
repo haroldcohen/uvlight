@@ -3,10 +3,11 @@ import regex
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 
-CYRILLIC_RE = regex.compile(r"\p{Script=Cyrillic}")
+MIXED_CYRILLIC_RE = regex.compile(r"\b(?=\w*\p{Latin})(?=\w*\p{Cyrillic})\w+\b")
 
-def scan_cyrillic(text: str) ->  Either[InjectionError, str]:
-    match = CYRILLIC_RE.search(text)
+
+def scan_cyrillic(text: str) -> Either[InjectionError, str]:
+    match = MIXED_CYRILLIC_RE.search(text)
     if match:
         return Left(InjectionError("Cyrillic characters detected"))
     return Right(value=text)
