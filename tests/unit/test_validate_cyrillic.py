@@ -12,11 +12,11 @@ from patdown.core.validate import validate_text
     [
         "\u0456",  # lone Cyrillic i: whole-script confusable, accepted for now
         "\u0436\u0438\u0437\u043d\u044c",  # жизнь ("life"), all Cyrillic, no Latin lookalikes
-        "\u0436\u0438\u0437\u043d\u044c world"
-    ]
+        "\u0436\u0438\u0437\u043d\u044c world",
+    ],
 )
 def test_validate_text_should_accept_clean_cyrillic_text(
-        text: str,
+    text: str,
 ) -> None:
     expected = Right(value=text)
     result = validate_text(text=text)
@@ -26,20 +26,32 @@ def test_validate_text_should_accept_clean_cyrillic_text(
 @pytest.mark.parametrize(
     ("text", "expected_injection_error"),
     [
-        ("p\u0430ypal", InjectionError("Cyrillic characters detected", hits=[
-            ScanHit(index=1, char="\u0430", codepoint=f"U+{ord("\u0430"):04X}")
-        ])),
-        ("p\u0430ypal.com", InjectionError("Cyrillic characters detected", hits=[
-            ScanHit(index=1, char="\u0430", codepoint=f"U+{ord("\u0430"):04X}")
-        ])),
-        ("pa\u1d2b", InjectionError("Cyrillic characters detected", hits=[
-            ScanHit(index=2, char="\u1d2b", codepoint=f"U+{ord("\u1d2b"):04X}")
-        ]))
-    ]
+        (
+            "p\u0430ypal",
+            InjectionError(
+                "Cyrillic characters detected",
+                hits=[ScanHit(index=1, char="\u0430", codepoint=f"U+{ord('\u0430'):04X}")],
+            ),
+        ),
+        (
+            "p\u0430ypal.com",
+            InjectionError(
+                "Cyrillic characters detected",
+                hits=[ScanHit(index=1, char="\u0430", codepoint=f"U+{ord('\u0430'):04X}")],
+            ),
+        ),
+        (
+            "pa\u1d2b",
+            InjectionError(
+                "Cyrillic characters detected",
+                hits=[ScanHit(index=2, char="\u1d2b", codepoint=f"U+{ord('\u1d2b'):04X}")],
+            ),
+        ),
+    ],
 )
 def test_validate_text_should_detect_cyrillic_homoglyph(
-        text: str,
-        expected_injection_error: InjectionError,
+    text: str,
+    expected_injection_error: InjectionError,
 ) -> None:
     expected = Left(value=expected_injection_error)
     result = validate_text(text=text)
