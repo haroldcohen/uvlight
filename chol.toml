@@ -1,0 +1,160 @@
+# Sandbox config for chol: chol.toml at the project root (or chol COMMAND --config <this-file>).
+# Rules are added on top of the base (lib/policy.base.toml and
+# share/claude-settings.toml): nothing here can remove or override a base rule.
+# Required: [project] name and [project.vcs] provider (+ url for github).
+# Everything else is optional. Unknown keys are rejected. Variables, replaced as
+# plain text (never evaluated): "$PROJECT" (project name); with provider "github",
+
+# Sandbox name, also the kit folder name (~/.local/share/chol/kits/<name>/ on the host).
+# Lowercase letters, digits, '.', '_' or '-'.
+[project]
+name = "patdown"
+
+# Version control.
+#   provider = "github": chol create checks that origin is this repository and
+#     asks for a token scoped to it. Generated automatically: git fetch/push on this
+#     repository only, and a DELETE deny on api.github.com. api.github.com itself is
+#     only reachable through the HTTP allow rules below.
+#   provider = "none": no git at all (remove [project.agents.claude.git] then).
+[project.vcs]
+provider = "github"
+url = "git@github.com:haroldcohen/patdown.git"
+
+# Tools installed in the sandbox (catalog: lib/tools.toml). Requirements and the
+# network rules each tool needs are added automatically: go brings
+# proxy.golang.org / sum.golang.org,
+# pre-commit brings fetch-only GitHub access for hook repos (and needs uv, see
+# [smart.dev-kits.python] below), osv-scanner brings api.osv.dev. No tool is
+# installed by default.
+[project.tools]
+install = ["go", "gitleaks", "pre-commit", "osv-scanner"]
+
+# Git identity of the agent's commits, set inside the sandbox only (github only).
+# Default (lib/policy.base.toml): "Claude (sandbox)", noreply@anthropic.com
+[project.agents.claude.git]
+name = "Harold Cohen (Claude Sandbox)"
+email = "claude.sandbox@harold-cohen.com"
+
+# Claude Code permission rules, added to the required .claude/settings.json
+# (printed by chol settings, checked by chol check settings, run and create).
+# A rule may appear in only one of allow / ask / deny, required base rules
+# included. A rule here replaces a recommended base rule in another list, e.g.
+# ask = ["Bash(git commit:*)"] keeps commits in ask (recommended: allow).
+# allow: scoped rules only, e.g. "Bash(make test:*)" or "mcp__server__tool";
+#        no bare tool ("Bash"), no catch-all ("Bash(*)"). Rules forbidden by
+#        share/claude-settings.toml are rejected.
+[project.agents.claude.permissions]
+allow = []
+ask = []
+deny = []
+
+# Smart: higher-level options, turned into network rules by chol.
+# networks: groups of hosts and IP ranges to deny, by key, from the register
+# lib/smart_registers/networks/ ("deny" is the only value). A key left out keeps
+# its hosts reachable and is reported in red by chol create, chol run and
+# chol apply. Unknown keys are rejected.
+[smart.networks]
+tunnels = "deny"                  # ngrok, Cloudflare quick tunnels, localtunnel, serveo
+request-catchers = "deny"         # webhook.site, requestbin, pipedream
+oast = "deny"                     # out-of-band callbacks (oast.*, interact.sh)
+paste-file-drops = "deny"         # pastebin, transfer.sh, file.io, 0x0.st...
+chat-webhooks = "deny"            # Discord, Telegram bots
+dns-over-https = "deny"           # DoH endpoints and public DNS resolvers
+cloud-metadata-endpoint = "deny"  # 169.254.169.254, metadata.google.internal
+host-internals = "deny"           # host.docker.internal, gateway.docker.internal
+private-networks = "deny"         # private, CGNAT, loopback, link-local, NAT64
+
+# safe-websearch: sites the agent may read (GET and HEAD only), picked by topic from
+# the register lib/smart_registers/safe_websearch/topics/. A topic includes its subtopics:
+# "cybersecurity" takes all of them, "cybersecurity::ai" only the AI ones.
+# bundles: ready-made sets of topics, from lib/smart_registers/safe_websearch/bundles/
+# ("data-science" = the Python scientific stack, notebooks, SQL databases...).
+# Unknown topics or bundles, and sites denied by a deny rule below, are rejected.
+[smart.safe-websearch]
+topics = [
+ "cybersecurity",
+]
+bundles = []
+
+# dev-kits: a language and its tools, from the register lib/smart_registers/dev_kits/
+# (one file per language). Versions are pinned: digits and dots, no "latest"; images
+# are pinned by digest at chol create. A change needs a recreate (chol plan shows it).
+# python: version (X.Y, required) is the project's Python, copied from the official
+#   python image. It should match the project's .python-version / requires-python.
+#   uv: uv and PyPI (download only). The sandbox venv lives outside the project
+#   (UV_PROJECT_ENVIRONMENT); ./.venv stays the user's venv on the host: after
+#   adding a package, the agent asks the user to run `uv sync` on the host.
+[smart.dev-kits.python]
+version = "3.13"
+uv = "0.9.0"
+
+# javascript: runtime (required; "node" for now, deno and bun to come) and its version
+#   (node: 24, 24.11 or 24.11.1): the project's Node.js, with npm, copied from the
+#   official node image, and the npm registry (download only). ./node_modules
+#   is replaced, in the sandbox only, by a sandbox-only folder: the host's node_modules
+#   is never written; after adding a package, the agent asks the user to run
+#   `npm install` on the host. Replaces the former node tool.
+[smart.dev-kits.javascript]
+runtime = "node"
+version = "24"
+
+# Host rules. Values: "host" or "host:port".
+# allow: explicit host names only (no wildcard, no IP address).
+# deny: host names, "*.domain" / "**.domain" wildcards allowed.
+# A host can't be allowed if a deny rule covers it.
+[policy.network.hosts]
+allow = [
+ "api.anthropic.com",
+]
+deny = []
+
+# HTTP rules. Keys are methods:
+#   any, get, head, options, delete, put, post, patch,
+#   3p (put+post+patch), 3pd (put+post+patch+delete)
+# Values: { host = "host[:port]", path = "/path/**" }, path optional (all paths).
+# Allow rules: explicit host names only. Deny rules: wildcards allowed.
+# An allow rule only restricts a host that has no host-level allow.
+[policy.network.http.rules.allow]
+any = []
+get = [
+ {host = "api.github.com:443"},
+ # GO
+ {host = "storage.googleapis.com:443", path = "/proxy-golang-org-prod/**"}
+]
+head = [
+ {host = "api.github.com:443"},
+]
+options = []
+delete = []
+put = []
+post = [
+ {host = "api.github.com:443", path = "/graphql"},
+]
+patch = []
+# REST writes limited to this repository
+3p = [
+ {host = "api.github.com:443", path = "/repos/$OWNER/$REPO/**"},
+]
+3pd = []
+
+[policy.network.http.rules.deny]
+any = [
+ {host = "api.github.com", path = "/gists/**"},
+ {host = "discord.com", path = "/api/webhooks/**"},
+]
+get = []
+head = []
+options = []
+delete = []
+put = []
+post = []
+patch = []
+3p = []
+3pd = []
+
+# IP rules. Values: IPv4 / IPv6 addresses or CIDR ranges.
+# allow: at most /8 (IPv4) or /16 (IPv6); can't lie inside a denied range.
+# deny always wins.
+[policy.network.ip]
+allow = []
+deny = []
