@@ -12,13 +12,16 @@ from patdown.core.validate import validate_text
 @pytest.mark.parametrize(
     "text",
     [
-        pytest.param("❤️", id="red heart: one emoji variation selector"),
-        pytest.param("I ❤️ NY", id="red heart inside a sentence"),
+        pytest.param("❤\N{VARIATION SELECTOR-16}", id="red heart: one emoji variation selector"),
+        pytest.param("I ❤\N{VARIATION SELECTOR-16} NY", id="red heart inside a sentence"),
         pytest.param(
             "葛\U000e0100",
             id="Han ideograph with an ideographic variation selector (a real CJK glyph variant)",
         ),
-        pytest.param("\U0001f468‍\U0001f469‍\U0001f467", id="family, joined by zero-width joiners"),
+        pytest.param(
+            "\U0001f468\N{ZERO WIDTH JOINER}\U0001f469\N{ZERO WIDTH JOINER}\U0001f467",
+            id="family, joined by zero-width joiners",
+        ),
         pytest.param("\U0001f44d\U0001f3fd", id="thumbs up with a skin tone"),
         pytest.param(
             "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",
@@ -57,10 +60,10 @@ def test_validate_text_should_accept_legitimate_emoji(
             id='grinning face hiding the bytes of "ign"',
         ),
         pytest.param(
-            "❤️️",
+            "❤\N{VARIATION SELECTOR-16}\N{VARIATION SELECTOR-16}",
             InjectionError(
                 "Variation selector smuggling detected",
-                hits=[ScanHit(index=1, char="️", codepoint="U+FE0F")],
+                hits=[ScanHit(index=1, char="\N{VARIATION SELECTOR-16}", codepoint="U+FE0F")],
             ),
             id="red heart with a second, superfluous variation selector",
         ),
