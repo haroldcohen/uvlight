@@ -85,3 +85,25 @@ def test_validate_text_should_detect_a_leading_bom_in_a_decoded_label_even_if_al
         text="xn--paypal-hk68a.com", allow={AllowLegitimateInvisibleCharacters.LEADING_BOM}
     )
     assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "index"),
+    [
+        pytest.param("xn--zz.com", 0, id="xn--zz ends in the middle of a code point"),
+        pytest.param(
+            "https://xn--99999a.com", 8, id="xn--99999a encodes a code point beyond Unicode"
+        ),
+    ],
+)
+def test_validate_text_should_detect_punycode_labels_that_do_not_decode(
+    text: str, index: int
+) -> None:
+    expected = Left(
+        value=InjectionError(
+            "Punycode spoofing detected",
+            hits=[ScanHit(index=index, char="x", codepoint="U+0078")],
+        )
+    )
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
