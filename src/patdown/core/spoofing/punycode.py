@@ -12,8 +12,11 @@ from patdown.core.scan_hit import ScanHit
 # text is checked like any other text. Hits point at the label's start in the
 # original text and name the decoded character. A label that does not decode
 # has no honest use, so it is rejected too; its hit names the label's first
-# character.
-PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])xn--[a-z0-9-]*")
+# character. So is a label with a capital letter: browsers and DNS ignore case,
+# but IDNA lowercases a domain before encoding it, so capitals mean someone
+# wrote the label by hand to slip past a filter. Its hit names the first capital.
+PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])xn--[a-z0-9-]*", regex.IGNORECASE)
+CAPITAL_RE = regex.compile(r"[A-Z]")
 
 
 def scan_for_punycode_spoofing(
@@ -21,6 +24,12 @@ def scan_for_punycode_spoofing(
 ) -> Either[InjectionError, str]:
     for match in PUNYCODE_LABEL_RE.finditer(text):
         index = match.start()
+        capital = CAPITAL_RE.search(match.group())
+        if capital:
+            char = capital.group()
+            return punycode_spoofing(
+                ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")
+            )
         try:
             decoded = match.group()[4:].encode().decode("punycode")
         except UnicodeError:

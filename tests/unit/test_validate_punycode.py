@@ -19,6 +19,7 @@ from patdown.core.validate import validate_text
             id="xn--80ak6aa92e decodes to all-Cyrillic text: whole-script confusables out of scope",
         ),
         pytest.param("fooxn--pypal-4ve", id="xn-- inside a word does not start a label"),
+        pytest.param("fooXN--PYPAL-4VE", id="XN-- inside a word does not start a label"),
     ],
 )
 def test_validate_text_should_accept_clean_punycode_labels(
@@ -103,6 +104,29 @@ def test_validate_text_should_detect_punycode_labels_that_do_not_decode(
         value=InjectionError(
             "Punycode spoofing detected",
             hits=[ScanHit(index=index, char="x", codepoint="U+0078")],
+        )
+    )
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "index", "char"),
+    [
+        pytest.param(
+            "Visit XN--MNCHEN-3YA.DE", 6, "X", id="XN--MNCHEN-3YA, a real domain in capitals"
+        ),
+        pytest.param("xn--mnchen-3YA.de", 0, "Y", id="xn--mnchen-3YA, capitals after the prefix"),
+        pytest.param("https://xN--pypal-4ve.com", 8, "N", id="xN--pypal-4ve, one capital"),
+    ],
+)
+def test_validate_text_should_detect_punycode_labels_that_are_not_lowercase(
+    text: str, index: int, char: str
+) -> None:
+    expected = Left(
+        value=InjectionError(
+            "Punycode spoofing detected",
+            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
         )
     )
     result = validate_text(text=text)
