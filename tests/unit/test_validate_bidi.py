@@ -59,12 +59,9 @@ def test_validate_text_should_detect_every_bidi_control(
     [
         "\u061b",  # ARABIC SEMICOLON, just below ARABIC LETTER MARK
         "\u061d",  # ARABIC END OF TEXT MARK, just above ARABIC LETTER MARK
-        "\u200d",  # ZERO WIDTH JOINER, just below LEFT-TO-RIGHT MARK
         "\u2010",  # HYPHEN, just above RIGHT-TO-LEFT MARK
         "\u2029",  # PARAGRAPH SEPARATOR, just below LEFT-TO-RIGHT EMBEDDING
         "\u202f",  # NARROW NO-BREAK SPACE, just above RIGHT-TO-LEFT OVERRIDE
-        "\u2065",  # unassigned, just below LEFT-TO-RIGHT ISOLATE
-        "\u206a",  # INHIBIT SYMMETRIC SWAPPING, just above POP DIRECTIONAL ISOLATE
     ],
 )
 def test_validate_text_should_accept_neighbours_of_bidi_controls(
@@ -73,6 +70,27 @@ def test_validate_text_should_accept_neighbours_of_bidi_controls(
     text = f"ab{neighbour}cd"
     expected = Right(value=text)
     result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    "neighbour",
+    [
+        "\N{ZERO WIDTH JOINER}",  # just below LEFT-TO-RIGHT MARK
+        "\U00002065",  # unassigned, just below LEFT-TO-RIGHT ISOLATE
+        "\N{INHIBIT SYMMETRIC SWAPPING}",  # just above POP DIRECTIONAL ISOLATE
+    ],
+)
+def test_validate_text_should_leave_invisible_neighbours_of_bidi_controls_to_their_scanner(
+    neighbour: str,
+) -> None:
+    expected = Left(
+        value=InjectionError(
+            "Invisible character smuggling detected",
+            hits=[ScanHit(index=2, char=neighbour, codepoint=f"U+{ord(neighbour):04X}")],
+        )
+    )
+    result = validate_text(text=f"ab{neighbour}cd")
     assert_that(result, equal_to(expected))
 
 

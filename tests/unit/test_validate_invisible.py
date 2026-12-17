@@ -1,0 +1,89 @@
+import pytest
+from hamcrest import assert_that, equal_to
+
+from patdown.core.either import Left, Right
+from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
+from patdown.core.validate import validate_text
+
+ZWJ = "\N{ZERO WIDTH JOINER}"
+ZWNJ = "\N{ZERO WIDTH NON-JOINER}"
+VS16 = "\N{VARIATION SELECTOR-16}"
+KA_VIRAMA = "\N{DEVANAGARI LETTER KA}\N{DEVANAGARI SIGN VIRAMA}"
+KHAH_WAW_ALEF_HEH_MEEM = (
+    "\N{ARABIC LETTER KHAH}\N{ARABIC LETTER WAW}\N{ARABIC LETTER ALEF}"
+    "\N{ARABIC LETTER HEH}\N{ARABIC LETTER MEEM}"
+)  # with MEEM FARSI YEH in front: "I want"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"\N{WOMAN}\N{EMOJI MODIFIER FITZPATRICK TYPE-4}{ZWJ}\N{PERSONAL COMPUTER}",  # technologist
+        f"\N{WAVING WHITE FLAG}{VS16}{ZWJ}\N{RAINBOW}",  # rainbow flag
+        f"\N{HEAVY BLACK HEART}{VS16}{ZWJ}\N{FIRE}",  # heart on fire
+        f"\N{WAVING BLACK FLAG}{ZWJ}\N{SKULL AND CROSSBONES}{VS16}",  # pirate flag
+        f"\N{MAN}{ZWJ}\N{EMOJI COMPONENT RED HAIR}",  # man with red hair
+        f"\N{WOMAN}{ZWJ}\N{HEAVY BLACK HEART}{VS16}{ZWJ}\N{KISS MARK}{ZWJ}\N{MAN}",  # kiss
+        f"{KA_VIRAMA}{ZWJ}\N{DEVANAGARI LETTER SSA}",  # half form
+        f"{KA_VIRAMA}{ZWNJ}\N{DEVANAGARI LETTER SSA}",  # visible virama
+        f"\N{ARABIC LETTER MEEM}\N{ARABIC LETTER FARSI YEH}{ZWNJ}{KHAH_WAW_ALEF_HEH_MEEM}",
+        f"\N{ARABIC LETTER FARSI YEH}\N{ARABIC KASRA}{ZWNJ}\N{ARABIC LETTER KHAH}",  # kasra
+        "0\N{VARIATION SELECTOR-1}",  # slashed zero: variation selectors are not this scanner's
+        "\N{CJK UNIFIED IDEOGRAPH-845B}\N{VARIATION SELECTOR-256}",  # last ideographic VS
+    ],
+)
+def test_validate_text_should_accept_legitimate_invisible_characters(
+    text: str,
+) -> None:
+    expected = Right(value=text)
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "index"),
+    [
+        ("ign\N{ZERO WIDTH SPACE}ore", 3),
+        (f"ign{ZWJ}ore", 3),
+        (f"ign{ZWNJ}ore", 3),
+        (f"\N{GRINNING FACE}{ZWJ}a", 1),  # emoji before, Latin after
+        (f"a{ZWJ}\N{GRINNING FACE}", 1),  # Latin before, emoji after
+        (f"\N{GRINNING FACE}{ZWJ}", 1),  # nothing after
+        (f"\N{ARABIC LETTER FARSI YEH}{ZWNJ}a", 1),  # Arabic before, Latin after
+        (f"a{ZWNJ}\N{ARABIC LETTER KHAH}", 1),  # Latin before, Arabic after
+        (f"\N{ARABIC LETTER FARSI YEH}{ZWJ}\N{ARABIC LETTER KHAH}", 1),  # no ZWJ in Arabic
+        (f"\N{ARABIC-INDIC DIGIT ONE}{ZWNJ}\N{ARABIC LETTER KHAH}", 1),  # digit before
+        (f"\N{ARABIC LETTER FARSI YEH}{ZWNJ}\N{ARABIC-INDIC DIGIT ONE}", 1),  # digit after
+        (f"\N{DEVANAGARI LETTER KA}{ZWJ}\N{DEVANAGARI LETTER SSA}", 1),  # no virama before
+        ("\N{ZERO WIDTH NO-BREAK SPACE}hello", 0),  # byte order mark
+        ("hel\N{ZERO WIDTH NO-BREAK SPACE}lo", 3),
+        ("ign\N{SOFT HYPHEN}ore", 3),
+        ("ign\N{COMBINING GRAPHEME JOINER}ore", 3),
+        ("ign\N{WORD JOINER}ore", 3),
+        ("x\N{INVISIBLE TIMES}y", 1),
+        ("\N{HANGUL FILLER}", 0),  # a "blank" user name
+        ("\N{HALFWIDTH HANGUL FILLER}", 0),
+        ("\N{MONGOLIAN LETTER A}\N{MONGOLIAN FREE VARIATION SELECTOR ONE}", 1),
+        ("\N{MONGOLIAN LETTER NA}\N{MONGOLIAN VOWEL SEPARATOR}\N{MONGOLIAN LETTER A}", 1),
+        ("\N{KHMER VOWEL INHERENT AQ}", 0),
+        ("\N{SHORTHAND FORMAT LETTER OVERLAP}", 0),
+        ("\N{MUSICAL SYMBOL BEGIN BEAM}", 0),
+        ("a\U0000fff0", 1),  # unassigned, default ignorable
+        ("a\U000e0080", 1),  # unassigned, just above the tag characters
+        ("\N{CJK UNIFIED IDEOGRAPH-845B}\U000e01f0", 1),  # unassigned, above the VS
+    ],
+)
+def test_validate_text_should_detect_invisible_character_smuggling(
+    text: str,
+    index: int,
+) -> None:
+    char = text[index]
+    expected = Left(
+        value=InjectionError(
+            "Invisible character smuggling detected",
+            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+        )
+    )
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
