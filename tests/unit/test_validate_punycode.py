@@ -36,40 +36,44 @@ def test_validate_text_should_accept_clean_punycode_labels(
 
 
 @pytest.mark.parametrize(
-    ("text", "index", "char"),
+    ("text", "index", "char", "error"),
     [
         pytest.param(
             "https://xn--pypal-4ve.com",
             8,
             "\N{CYRILLIC SMALL LETTER A}",
+            "Cyrillic homoglyphs detected in a punycode label",
             id="xn--pypal-4ve decodes to paypal with a Cyrillic a",
         ),
         pytest.param(
             "https://xn--paypal-df0c.com",
             8,
             "\N{ZERO WIDTH SPACE}",
+            "Invisible character smuggling detected in a punycode label",
             id="xn--paypal-df0c decodes to paypal with a ZERO WIDTH SPACE inside",
         ),
         pytest.param(
             "https://xn--abcd-wd7a.com",
             8,
             "\N{RIGHT-TO-LEFT OVERRIDE}",
+            "Bidi spoofing detected in a punycode label",
             id="xn--abcd-wd7a decodes to abcd with a RIGHT-TO-LEFT OVERRIDE inside",
         ),
         pytest.param(
             "https://xn--mnchen-3ya.xn--pypal-4ve.com",
             23,
             "\N{CYRILLIC SMALL LETTER A}",
+            "Cyrillic homoglyphs detected in a punycode label",
             id="a spoofed label after a clean one",
         ),
     ],
 )
 def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
-    text: str, index: int, char: str
+    text: str, index: int, char: str, error: str
 ) -> None:
     expected = Left(
         value=InjectionError(
-            "Punycode spoofing detected",
+            error,
             hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
         )
     )
@@ -80,7 +84,7 @@ def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
 def test_validate_text_should_detect_a_leading_bom_in_a_decoded_label_even_if_allowed() -> None:
     expected = Left(
         value=InjectionError(
-            "Punycode spoofing detected",
+            "Invisible character smuggling detected in a punycode label",
             hits=[ScanHit(index=0, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")],
         )
     )
