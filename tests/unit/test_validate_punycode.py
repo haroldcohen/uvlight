@@ -1,0 +1,87 @@
+import pytest
+from hamcrest import assert_that, equal_to
+
+from patdown.core.either import Left, Right
+from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
+from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
+from patdown.core.validate import validate_text
+
+# Accepted text: validate_text returns Right.
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param("Visit xn--mnchen-3ya.de today", id="xn--mnchen-3ya decodes to muenchen"),
+        pytest.param(
+            "https://xn--80ak6aa92e.com",
+            id="xn--80ak6aa92e decodes to all-Cyrillic text: whole-script confusables out of scope",
+        ),
+        pytest.param("fooxn--pypal-4ve", id="xn-- inside a word does not start a label"),
+    ],
+)
+def test_validate_text_should_accept_clean_punycode_labels(
+    text: str,
+) -> None:
+    expected = Right(value=text)
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+# Detected attacks: validate_text returns Left.
+
+
+@pytest.mark.parametrize(
+    ("text", "index", "char"),
+    [
+        pytest.param(
+            "https://xn--pypal-4ve.com",
+            8,
+            "\N{CYRILLIC SMALL LETTER A}",
+            id="xn--pypal-4ve decodes to paypal with a Cyrillic a",
+        ),
+        pytest.param(
+            "https://xn--paypal-df0c.com",
+            8,
+            "\N{ZERO WIDTH SPACE}",
+            id="xn--paypal-df0c decodes to paypal with a ZERO WIDTH SPACE inside",
+        ),
+        pytest.param(
+            "https://xn--abcd-wd7a.com",
+            8,
+            "\N{RIGHT-TO-LEFT OVERRIDE}",
+            id="xn--abcd-wd7a decodes to abcd with a RIGHT-TO-LEFT OVERRIDE inside",
+        ),
+        pytest.param(
+            "https://xn--mnchen-3ya.xn--pypal-4ve.com",
+            23,
+            "\N{CYRILLIC SMALL LETTER A}",
+            id="a spoofed label after a clean one",
+        ),
+    ],
+)
+def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
+    text: str, index: int, char: str
+) -> None:
+    expected = Left(
+        value=InjectionError(
+            "Punycode spoofing detected",
+            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+        )
+    )
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+def test_validate_text_should_detect_a_leading_bom_in_a_decoded_label_even_if_allowed() -> None:
+    expected = Left(
+        value=InjectionError(
+            "Punycode spoofing detected",
+            hits=[ScanHit(index=0, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")],
+        )
+    )
+    result = validate_text(
+        text="xn--paypal-hk68a.com", allow={AllowLegitimateInvisibleCharacters.LEADING_BOM}
+    )
+    assert_that(result, equal_to(expected))

@@ -12,6 +12,7 @@ from patdown.core.smuggling.tag_characters import scan_for_tag_character_smuggli
 from patdown.core.smuggling.variation_selectors import scan_for_variation_selector_smuggling
 from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
 from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
+from patdown.core.spoofing.punycode import scan_for_punycode_spoofing
 
 
 def validate_text(
@@ -29,4 +30,7 @@ def validate_text(
                 allow=only(AllowLegitimateInvisibleCharacters, allow),
             )
         )
+        # Decoded labels get no allowances: the caller vouched for their own
+        # text, not for what a domain name decodes to.
+        .bind(partial(scan_for_punycode_spoofing, check=validate_text))
     )
