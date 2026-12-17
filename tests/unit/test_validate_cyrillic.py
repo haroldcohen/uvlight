@@ -6,6 +6,8 @@ from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.validate import validate_text
 
+# Accepted text: validate_text returns Right.
+
 
 @pytest.mark.parametrize(
     "text",
@@ -21,6 +23,9 @@ def test_validate_text_should_accept_clean_cyrillic_text(
     expected = Right(value=text)
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
+
+
+# Detected attacks: validate_text returns Left.
 
 
 @pytest.mark.parametrize(
