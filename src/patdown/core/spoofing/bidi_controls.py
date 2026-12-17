@@ -13,7 +13,7 @@ from patdown.core.scan_hit import ScanHit
 BIDI_CONTROL_RE = regex.compile(r"[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]")
 
 
-def scan_bidi_controls(text: str) -> Either[InjectionError, str]:
+def scan_for_bidi_spoofing(text: str) -> Either[InjectionError, str]:
     match = BIDI_CONTROL_RE.search(text)
     if match:
         index = match.start()

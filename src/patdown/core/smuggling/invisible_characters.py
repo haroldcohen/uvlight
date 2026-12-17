@@ -62,7 +62,7 @@ def invisible_character_re(allow: AllowLegitimateInvisibleCharacters) -> regex.P
     return regex.compile(exceptions + INVISIBLE_CHARACTER_RE, regex.V1)
 
 
-def scan_invisible_characters(
+def scan_for_invisible_character_smuggling(
     text: str, allow: AllowLegitimateInvisibleCharacters
 ) -> Either[InjectionError, str]:
     match = invisible_character_re(allow).search(text)

@@ -7,7 +7,7 @@ from patdown.core.scan_hit import ScanHit
 MIXED_CYRILLIC_RE = regex.compile(r"(?<=\p{Latin}\w*)\p{Cyrillic}|\p{Cyrillic}(?=\w*\p{Latin})")
 
 
-def scan_cyrillic(text: str) -> Either[InjectionError, str]:
+def scan_for_cyrillic_homoglyphs(text: str) -> Either[InjectionError, str]:
     match = MIXED_CYRILLIC_RE.search(text)
     if match:
         index = match.start()

@@ -16,7 +16,7 @@ SMUGGLED_TAG_CHARACTER_RE = regex.compile(
 )
 
 
-def scan_tag_characters(text: str) -> Either[InjectionError, str]:
+def scan_for_tag_character_smuggling(text: str) -> Either[InjectionError, str]:
     match = SMUGGLED_TAG_CHARACTER_RE.search(text)
     if match:
         index = match.start()

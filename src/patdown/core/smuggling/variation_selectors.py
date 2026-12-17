@@ -11,7 +11,7 @@ SMUGGLED_VARIATION_SELECTOR_RE = regex.compile(
 )
 
 
-def scan_variation_selectors(text: str) -> Either[InjectionError, str]:
+def scan_for_variation_selector_smuggling(text: str) -> Either[InjectionError, str]:
     match = SMUGGLED_VARIATION_SELECTOR_RE.search(text)
     if match:
         index = match.start()

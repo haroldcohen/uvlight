@@ -6,12 +6,12 @@ from patdown.core.either import Either, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
-    scan_invisible_characters,
+    scan_for_invisible_character_smuggling,
 )
-from patdown.core.smuggling.tag_characters import scan_tag_characters
-from patdown.core.smuggling.variation_selectors import scan_variation_selectors
-from patdown.core.spoofing.bidi_controls import scan_bidi_controls
-from patdown.core.spoofing.cyrillic import scan_cyrillic
+from patdown.core.smuggling.tag_characters import scan_for_tag_character_smuggling
+from patdown.core.smuggling.variation_selectors import scan_for_variation_selector_smuggling
+from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
+from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
 
 
 def validate_text(
@@ -19,13 +19,14 @@ def validate_text(
 ) -> Either[InjectionError, str]:
     return (
         Right(value=text)
-        .bind(scan_cyrillic)
-        .bind(scan_variation_selectors)
-        .bind(scan_tag_characters)
-        .bind(scan_bidi_controls)
+        .bind(scan_for_cyrillic_homoglyphs)
+        .bind(scan_for_variation_selector_smuggling)
+        .bind(scan_for_tag_character_smuggling)
+        .bind(scan_for_bidi_spoofing)
         .bind(
             partial(
-                scan_invisible_characters, allow=only(AllowLegitimateInvisibleCharacters, allow)
+                scan_for_invisible_character_smuggling,
+                allow=only(AllowLegitimateInvisibleCharacters, allow),
             )
         )
     )
