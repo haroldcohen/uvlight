@@ -20,6 +20,8 @@ from patdown.core.validate import validate_text
         ),
         pytest.param("fooxn--pypal-4ve", id="xn-- inside a word does not start a label"),
         pytest.param("fooXN--PYPAL-4VE", id="XN-- inside a word does not start a label"),
+        pytest.param("foo-xn--pypal-4ve", id="xn-- after a hyphen does not start a label"),
+        pytest.param("2xn--pypal-4ve", id="xn-- after a digit does not start a label"),
     ],
 )
 def test_validate_text_should_accept_clean_punycode_labels(
@@ -116,7 +118,7 @@ def test_validate_text_should_detect_punycode_labels_that_do_not_decode(
         pytest.param(
             "Visit XN--MNCHEN-3YA.DE", 6, "X", id="XN--MNCHEN-3YA, a real domain in capitals"
         ),
-        pytest.param("xn--mnchen-3YA.de", 0, "Y", id="xn--mnchen-3YA, capitals after the prefix"),
+        pytest.param("xn--mnchen-3yA.de", 0, "A", id="xn--mnchen-3yA, a capital after the prefix"),
         pytest.param("https://xN--pypal-4ve.com", 8, "N", id="xN--pypal-4ve, one capital"),
     ],
 )
