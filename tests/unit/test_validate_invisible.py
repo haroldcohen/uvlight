@@ -4,12 +4,13 @@ import pytest
 from hamcrest import assert_that, equal_to
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
-from patdown.core.either import Either, Left, Right
+from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
 from patdown.core.validate import validate_text
 
+BOM = "\N{ZERO WIDTH NO-BREAK SPACE}"
 ZWJ = "\N{ZERO WIDTH JOINER}"
 ZWNJ = "\N{ZERO WIDTH NON-JOINER}"
 VS16 = "\N{VARIATION SELECTOR-16}"
@@ -18,6 +19,19 @@ KHAH_WAW_ALEF_HEH_MEEM = (
     "\N{ARABIC LETTER KHAH}\N{ARABIC LETTER WAW}\N{ARABIC LETTER ALEF}"
     "\N{ARABIC LETTER HEH}\N{ARABIC LETTER MEEM}"
 )  # with MEEM FARSI YEH in front: "I want"
+MONGOLIAN_A = "\N{MONGOLIAN LETTER A}"
+MONGOLIAN_NA = "\N{MONGOLIAN LETTER NA}"
+MONGOLIAN_ONE = "\N{MONGOLIAN DIGIT ONE}"
+FVS1 = "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}"
+MVS = "\N{MONGOLIAN VOWEL SEPARATOR}"
+ALLOW_MONGOLIAN = {AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS}
+
+
+class AllowLegitimateOtherCharacters(AllowLegitimateCharacters):
+    SOMETHING = auto()
+
+
+# Accepted text: validate_text returns Right.
 
 
 @pytest.mark.parametrize(
@@ -43,6 +57,42 @@ def test_validate_text_should_accept_legitimate_invisible_characters(
     expected = Right(value=text)
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
+
+
+def test_validate_text_should_accept_a_leading_bom_if_allowed() -> None:
+    text = f"{BOM}hello"
+    result = validate_text(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
+    assert_that(result, equal_to(Right(value=text)))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"{MONGOLIAN_A}{FVS1}",
+        f"{MONGOLIAN_A}\N{MONGOLIAN FREE VARIATION SELECTOR TWO}",
+        f"{MONGOLIAN_A}\N{MONGOLIAN FREE VARIATION SELECTOR THREE}",
+        f"{MONGOLIAN_A}\N{MONGOLIAN FREE VARIATION SELECTOR FOUR}",
+        f"{MONGOLIAN_NA}{MVS}{MONGOLIAN_A}",  # vowel separator before a final A
+    ],
+)
+def test_validate_text_should_accept_mongolian_variation_selectors_if_allowed(
+    text: str,
+) -> None:
+    result = validate_text(text=text, allow=ALLOW_MONGOLIAN)
+    assert_that(result, equal_to(Right(value=text)))
+
+
+def test_validate_text_should_accept_a_bom_and_mongolian_selectors_if_both_are_allowed() -> None:
+    text = f"\N{ZERO WIDTH NO-BREAK SPACE}{MONGOLIAN_A}{FVS1}"
+    allow = {
+        AllowLegitimateInvisibleCharacters.LEADING_BOM
+        | AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS
+    }
+    result = validate_text(text=text, allow=allow)
+    assert_that(result, equal_to(Right(value=text)))
+
+
+# Detected attacks: validate_text returns Left.
 
 
 @pytest.mark.parametrize(
@@ -93,88 +143,39 @@ def test_validate_text_should_detect_invisible_character_smuggling(
     assert_that(result, equal_to(expected))
 
 
-class AllowLegitimateOtherCharacters(AllowLegitimateCharacters):
-    SOMETHING = auto()
-
-
 @pytest.mark.parametrize(
-    ("text", "allow", "expected"),
+    ("text", "index"),
     [
+        (f"hel{BOM}lo", 3),
         (
-            "\N{ZERO WIDTH NO-BREAK SPACE}hello",
-            {AllowLegitimateInvisibleCharacters.LEADING_BOM},
-            Right(value="\N{ZERO WIDTH NO-BREAK SPACE}hello"),
-        ),
-        (
-            "hel\N{ZERO WIDTH NO-BREAK SPACE}lo",  # not leading
-            {AllowLegitimateInvisibleCharacters.LEADING_BOM},
-            Left(
-                value=InjectionError(
-                    "Invisible character smuggling detected",
-                    hits=[
-                        ScanHit(index=3, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")
-                    ],
-                )
-            ),
-        ),
-        (
-            "\N{ZERO WIDTH NO-BREAK SPACE}\N{ZERO WIDTH NO-BREAK SPACE}hello",  # 2nd one
-            {AllowLegitimateInvisibleCharacters.LEADING_BOM},
-            Left(
-                value=InjectionError(
-                    "Invisible character smuggling detected",
-                    hits=[
-                        ScanHit(index=1, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")
-                    ],
-                )
-            ),
-        ),
-        (
-            "\N{ZERO WIDTH NO-BREAK SPACE}hello",  # another technique's flag changes nothing here
-            {AllowLegitimateOtherCharacters.SOMETHING},
-            Left(
-                value=InjectionError(
-                    "Invisible character smuggling detected",
-                    hits=[
-                        ScanHit(index=0, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")
-                    ],
-                )
-            ),
-        ),
+            "\N{ZERO WIDTH NO-BREAK SPACE}\N{ZERO WIDTH NO-BREAK SPACE}hello",
+            1,
+        ),  # only the first one leads
     ],
 )
-def test_validate_text_should_accept_a_bom_only_at_position_0_if_allowed(
+def test_validate_text_should_detect_a_bom_after_position_0_even_if_allowed(
     text: str,
-    allow: set[AllowLegitimateCharacters],
-    expected: Either[InjectionError, str],
+    index: int,
 ) -> None:
-    result = validate_text(text=text, allow=allow)
+    expected = Left(
+        value=InjectionError(
+            "Invisible character smuggling detected",
+            hits=[ScanHit(index=index, char=BOM, codepoint="U+FEFF")],
+        )
+    )
+    result = validate_text(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
     assert_that(result, equal_to(expected))
 
 
-MONGOLIAN_A = "\N{MONGOLIAN LETTER A}"
-MONGOLIAN_NA = "\N{MONGOLIAN LETTER NA}"
-MONGOLIAN_ONE = "\N{MONGOLIAN DIGIT ONE}"
-FVS1 = "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}"
-MVS = "\N{MONGOLIAN VOWEL SEPARATOR}"
-ALLOW_MONGOLIAN = {AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS}
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        f"{MONGOLIAN_A}{FVS1}",
-        f"{MONGOLIAN_A}\N{MONGOLIAN FREE VARIATION SELECTOR TWO}",
-        f"{MONGOLIAN_A}\N{MONGOLIAN FREE VARIATION SELECTOR THREE}",
-        f"{MONGOLIAN_A}\N{MONGOLIAN FREE VARIATION SELECTOR FOUR}",
-        f"{MONGOLIAN_NA}{MVS}{MONGOLIAN_A}",  # vowel separator before a final A
-    ],
-)
-def test_validate_text_should_accept_mongolian_variation_selectors_if_allowed(
-    text: str,
-) -> None:
-    result = validate_text(text=text, allow=ALLOW_MONGOLIAN)
-    assert_that(result, equal_to(Right(value=text)))
+def test_validate_text_should_detect_a_leading_bom_if_only_other_characters_are_allowed() -> None:
+    expected = Left(
+        value=InjectionError(
+            "Invisible character smuggling detected",
+            hits=[ScanHit(index=0, char=BOM, codepoint="U+FEFF")],
+        )
+    )
+    result = validate_text(text=f"{BOM}hello", allow={AllowLegitimateOtherCharacters.SOMETHING})
+    assert_that(result, equal_to(expected))
 
 
 @pytest.mark.parametrize(
@@ -202,16 +203,6 @@ def test_validate_text_should_detect_misplaced_mongolian_variation_selectors(
     )
     result = validate_text(text=text, allow=ALLOW_MONGOLIAN)
     assert_that(result, equal_to(expected))
-
-
-def test_validate_text_should_accept_a_bom_and_mongolian_selectors_if_both_are_allowed() -> None:
-    text = f"\N{ZERO WIDTH NO-BREAK SPACE}{MONGOLIAN_A}{FVS1}"
-    allow = {
-        AllowLegitimateInvisibleCharacters.LEADING_BOM
-        | AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS
-    }
-    result = validate_text(text=text, allow=allow)
-    assert_that(result, equal_to(Right(value=text)))
 
 
 def test_validate_text_should_detect_two_mongolian_variation_selectors_in_a_row() -> None:
