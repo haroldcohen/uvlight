@@ -6,6 +6,8 @@ from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.validate import validate_text
 
+# Accepted text: validate_text returns Right.
+
 
 @pytest.mark.parametrize(
     "text",
@@ -22,6 +24,28 @@ def test_validate_text_should_accept_right_to_left_text(
     expected = Right(value=text)
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    "neighbour",
+    [
+        "\u061b",  # ARABIC SEMICOLON, just below ARABIC LETTER MARK
+        "\u061d",  # ARABIC END OF TEXT MARK, just above ARABIC LETTER MARK
+        "\u2010",  # HYPHEN, just above RIGHT-TO-LEFT MARK
+        "\u2029",  # PARAGRAPH SEPARATOR, just below LEFT-TO-RIGHT EMBEDDING
+        "\u202f",  # NARROW NO-BREAK SPACE, just above RIGHT-TO-LEFT OVERRIDE
+    ],
+)
+def test_validate_text_should_accept_neighbours_of_bidi_controls(
+    neighbour: str,
+) -> None:
+    text = f"ab{neighbour}cd"
+    expected = Right(value=text)
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+# Detected attacks: validate_text returns Left.
 
 
 @pytest.mark.parametrize(
@@ -51,25 +75,6 @@ def test_validate_text_should_detect_every_bidi_control(
         )
     )
     result = validate_text(text=f"ab{control}cd")
-    assert_that(result, equal_to(expected))
-
-
-@pytest.mark.parametrize(
-    "neighbour",
-    [
-        "\u061b",  # ARABIC SEMICOLON, just below ARABIC LETTER MARK
-        "\u061d",  # ARABIC END OF TEXT MARK, just above ARABIC LETTER MARK
-        "\u2010",  # HYPHEN, just above RIGHT-TO-LEFT MARK
-        "\u2029",  # PARAGRAPH SEPARATOR, just below LEFT-TO-RIGHT EMBEDDING
-        "\u202f",  # NARROW NO-BREAK SPACE, just above RIGHT-TO-LEFT OVERRIDE
-    ],
-)
-def test_validate_text_should_accept_neighbours_of_bidi_controls(
-    neighbour: str,
-) -> None:
-    text = f"ab{neighbour}cd"
-    expected = Right(value=text)
-    result = validate_text(text=text)
     assert_that(result, equal_to(expected))
 
 
