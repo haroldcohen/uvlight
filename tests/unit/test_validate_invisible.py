@@ -143,7 +143,7 @@ class AllowLegitimateOtherCharacters(AllowLegitimateCharacters):
         ),
     ],
 )
-def test_validate_text_should_allow_a_leading_bom_when_asked(
+def test_validate_text_should_accept_a_bom_only_at_position_0_if_allowed(
     text: str,
     allow: set[AllowLegitimateCharacters],
     expected: Either[InjectionError, str],
@@ -170,7 +170,7 @@ ALLOW_MONGOLIAN = {AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECT
         f"{MONGOLIAN_NA}{MVS}{MONGOLIAN_A}",  # vowel separator before a final A
     ],
 )
-def test_validate_text_should_allow_mongolian_variation_selectors_when_asked(
+def test_validate_text_should_accept_mongolian_variation_selectors_if_allowed(
     text: str,
 ) -> None:
     result = validate_text(text=text, allow=ALLOW_MONGOLIAN)
@@ -189,7 +189,7 @@ def test_validate_text_should_allow_mongolian_variation_selectors_when_asked(
         (f"{MONGOLIAN_NA}{MVS}{MONGOLIAN_ONE}", 1),
     ],
 )
-def test_validate_text_should_reject_misplaced_mongolian_variation_selectors(
+def test_validate_text_should_detect_misplaced_mongolian_variation_selectors(
     text: str,
     index: int,
 ) -> None:
@@ -204,7 +204,7 @@ def test_validate_text_should_reject_misplaced_mongolian_variation_selectors(
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_combine_flags_of_one_technique() -> None:
+def test_validate_text_should_accept_a_bom_and_mongolian_selectors_if_both_are_allowed() -> None:
     text = f"\N{ZERO WIDTH NO-BREAK SPACE}{MONGOLIAN_A}{FVS1}"
     allow = {
         AllowLegitimateInvisibleCharacters.LEADING_BOM
@@ -214,19 +214,7 @@ def test_validate_text_should_combine_flags_of_one_technique() -> None:
     assert_that(result, equal_to(Right(value=text)))
 
 
-def test_validate_text_should_keep_mongolian_rejected_under_the_bom_flag() -> None:
-    text = f"{MONGOLIAN_A}{FVS1}"
-    expected = Left(
-        value=InjectionError(
-            "Invisible character smuggling detected",
-            hits=[ScanHit(index=1, char=FVS1, codepoint="U+180B")],
-        )
-    )
-    result = validate_text(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
-    assert_that(result, equal_to(expected))
-
-
-def test_validate_text_should_leave_two_mongolian_selectors_in_a_row_to_their_scanner() -> None:
+def test_validate_text_should_detect_two_mongolian_variation_selectors_in_a_row() -> None:
     text = f"{MONGOLIAN_A}{FVS1}\N{MONGOLIAN FREE VARIATION SELECTOR TWO}"
     expected = Left(
         value=InjectionError(

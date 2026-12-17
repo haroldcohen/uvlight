@@ -81,7 +81,7 @@ def test_validate_text_should_accept_neighbours_of_bidi_controls(
         "\N{INHIBIT SYMMETRIC SWAPPING}",  # just above POP DIRECTIONAL ISOLATE
     ],
 )
-def test_validate_text_should_leave_invisible_neighbours_of_bidi_controls_to_their_scanner(
+def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_controls(
     neighbour: str,
 ) -> None:
     expected = Left(
