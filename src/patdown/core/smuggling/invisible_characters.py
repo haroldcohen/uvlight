@@ -22,9 +22,20 @@ from patdown.core.scan_hit import ScanHit
 
 class AllowLegitimateInvisibleCharacters(AllowLegitimateCharacters):
     LEADING_BOM = auto()  # a byte order mark at position 0, as some Windows tools write
+    MONGOLIAN_VARIATION_SELECTORS = auto()  # Mongolian spelling, see MONGOLIAN_RE
 
 
 LEADING_BOM_RE = r"\A\N{ZERO WIDTH NO-BREAK SPACE}(*SKIP)(*FAIL)|"
+
+# Mongolian picks a letter's shape with a free variation selector right
+# after it, and writes a vowel separator between a letter and a final A or E.
+MONGOLIAN_RE = (
+    r"(?<=[\p{Script=Mongolian}&&\p{L}])"
+    r"[\N{MONGOLIAN FREE VARIATION SELECTOR ONE}-\N{MONGOLIAN FREE VARIATION SELECTOR THREE}"
+    r"\N{MONGOLIAN FREE VARIATION SELECTOR FOUR}](*SKIP)(*FAIL)|"
+    r"(?<=[\p{Script=Mongolian}&&\p{L}])"
+    r"\N{MONGOLIAN VOWEL SEPARATOR}(?=[\p{Script=Mongolian}&&\p{L}])(*SKIP)(*FAIL)|"
+)
 
 INVISIBLE_CHARACTER_RE = (
     r"(?<=\p{Extended_Pictographic}[\N{VARIATION SELECTOR-16}\p{Emoji_Modifier}]?)"
@@ -43,9 +54,12 @@ INVISIBLE_CHARACTER_RE = (
 
 @cache
 def invisible_character_re(allow: AllowLegitimateInvisibleCharacters) -> regex.Pattern[str]:
+    exceptions = ""
     if AllowLegitimateInvisibleCharacters.LEADING_BOM in allow:
-        return regex.compile(LEADING_BOM_RE + INVISIBLE_CHARACTER_RE, regex.V1)
-    return regex.compile(INVISIBLE_CHARACTER_RE, regex.V1)
+        exceptions += LEADING_BOM_RE
+    if AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS in allow:
+        exceptions += MONGOLIAN_RE
+    return regex.compile(exceptions + INVISIBLE_CHARACTER_RE, regex.V1)
 
 
 def scan_invisible_characters(
