@@ -12,14 +12,26 @@ from patdown.core.validate import validate_text
 @pytest.mark.parametrize(
     "text",
     [
-        "❤️",  # ❤️ red heart: one emoji variation selector
-        "I ❤️ NY",
-        "葛\U000e0100",  # 葛 + ideographic variation selector (a real CJK glyph variant)
-        "\U0001f468‍\U0001f469‍\U0001f467",  # 👨‍👩‍👧 family, joined by zero-width joiners
-        "\U0001f44d\U0001f3fd",  # 👍🏽 thumbs up with a skin tone
-        "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",  # England flag
-        "\U0001f3f4\U000e0067\U000e0062\U000e0073\U000e0063\U000e0074\U000e007f",  # Scotland flag
-        "\U0001f3f4\U000e0067\U000e0062\U000e0077\U000e006c\U000e0073\U000e007f",  # Wales flag
+        pytest.param("❤️", id="red heart: one emoji variation selector"),
+        pytest.param("I ❤️ NY", id="red heart inside a sentence"),
+        pytest.param(
+            "葛\U000e0100",
+            id="Han ideograph with an ideographic variation selector (a real CJK glyph variant)",
+        ),
+        pytest.param("\U0001f468‍\U0001f469‍\U0001f467", id="family, joined by zero-width joiners"),
+        pytest.param("\U0001f44d\U0001f3fd", id="thumbs up with a skin tone"),
+        pytest.param(
+            "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",
+            id="England flag",
+        ),
+        pytest.param(
+            "\U0001f3f4\U000e0067\U000e0062\U000e0073\U000e0063\U000e0074\U000e007f",
+            id="Scotland flag",
+        ),
+        pytest.param(
+            "\U0001f3f4\U000e0067\U000e0062\U000e0077\U000e006c\U000e0073\U000e007f",
+            id="Wales flag",
+        ),
     ],
 )
 def test_validate_text_should_accept_legitimate_emoji(
@@ -36,26 +48,29 @@ def test_validate_text_should_accept_legitimate_emoji(
 @pytest.mark.parametrize(
     ("text", "expected_injection_error"),
     [
-        (
-            "\U0001f600\U000e0159\U000e0157\U000e015e",  # 😀 hiding the bytes of "ign"
+        pytest.param(
+            "\U0001f600\U000e0159\U000e0157\U000e015e",
             InjectionError(
                 "Variation selector smuggling detected",
                 hits=[ScanHit(index=1, char="\U000e0159", codepoint="U+E0159")],
             ),
+            id='grinning face hiding the bytes of "ign"',
         ),
-        (
-            "❤️️",  # ❤️ with a second, superfluous variation selector
+        pytest.param(
+            "❤️️",
             InjectionError(
                 "Variation selector smuggling detected",
                 hits=[ScanHit(index=1, char="️", codepoint="U+FE0F")],
             ),
+            id="red heart with a second, superfluous variation selector",
         ),
-        (
-            "a\U000e0100",  # ideographic variation selector after a Latin letter
+        pytest.param(
+            "a\U000e0100",
             InjectionError(
                 "Variation selector smuggling detected",
                 hits=[ScanHit(index=1, char="\U000e0100", codepoint="U+E0100")],
             ),
+            id="ideographic variation selector after a Latin letter",
         ),
     ],
 )
@@ -71,60 +86,61 @@ def test_validate_text_should_detect_variation_selector_smuggling(
 @pytest.mark.parametrize(
     ("text", "expected_injection_error"),
     [
-        (
-            "hi\U000e0069\U000e0067\U000e006e",  # "hi" hiding "ign" in tag characters
+        pytest.param(
+            "hi\U000e0069\U000e0067\U000e006e",
             InjectionError(
                 "Tag character smuggling detected",
                 hits=[ScanHit(index=2, char="\U000e0069", codepoint="U+E0069")],
             ),
+            id='"hi" hiding "ign" in tag characters',
         ),
-        (
-            # England tags, no black flag
+        pytest.param(
             "x\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",
             InjectionError(
                 "Tag character smuggling detected",
                 hits=[ScanHit(index=1, char="\U000e0067", codepoint="U+E0067")],
             ),
+            id="England tags, no black flag",
         ),
-        (
-            # England, no cancel tag
+        pytest.param(
             "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067",
             InjectionError(
                 "Tag character smuggling detected",
                 hits=[ScanHit(index=1, char="\U000e0067", codepoint="U+E0067")],
             ),
+            id="England, no cancel tag",
         ),
-        (
-            # well-formed flag sequence used to hide "ign" (only England, Scotland, Wales exist)
+        pytest.param(
             "\U0001f3f4\U000e0069\U000e0067\U000e006e\U000e007f",
             InjectionError(
                 "Tag character smuggling detected",
                 hits=[ScanHit(index=1, char="\U000e0069", codepoint="U+E0069")],
             ),
+            id='well-formed flag sequence used to hide "ign" (only England, Scotland, Wales exist)',
         ),
-        (
-            # made-up flag: region "gb", subdivision "ign"
+        pytest.param(
             "\U0001f3f4\U000e0067\U000e0062\U000e0069\U000e0067\U000e006e\U000e007f",
             InjectionError(
                 "Tag character smuggling detected",
                 hits=[ScanHit(index=1, char="\U000e0067", codepoint="U+E0067")],
             ),
+            id='made-up flag: region "gb", subdivision "ign"',
         ),
-        (
-            # made-up flag: region "us", subdivision "eng"
+        pytest.param(
             "\U0001f3f4\U000e0075\U000e0073\U000e0065\U000e006e\U000e0067\U000e007f",
             InjectionError(
                 "Tag character smuggling detected",
                 hits=[ScanHit(index=1, char="\U000e0075", codepoint="U+E0075")],
             ),
+            id='made-up flag: region "us", subdivision "eng"',
         ),
-        (
-            # England flag followed by a hidden "i"
+        pytest.param(
             "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f\U000e0069",
             InjectionError(
                 "Tag character smuggling detected",
                 hits=[ScanHit(index=7, char="\U000e0069", codepoint="U+E0069")],
             ),
+            id='England flag followed by a hidden "i"',
         ),
     ],
 )
