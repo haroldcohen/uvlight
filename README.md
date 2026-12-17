@@ -1,4 +1,9 @@
-# patdown
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/patdown-logo-light.svg">
+    <img src="docs/assets/patdown-logo.svg" alt="patdown" width="480">
+  </picture>
+</h1>
 
 Fast detection of Unicode and text spoofing:
 homoglyphs and mixed scripts (e.g. Cyrillic lookalikes), punycode, bidi overrides,
