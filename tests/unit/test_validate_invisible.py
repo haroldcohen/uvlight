@@ -1,9 +1,13 @@
+from enum import auto
+
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown.core.either import Left, Right
+from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
+from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
 from patdown.core.validate import validate_text
 
 ZWJ = "\N{ZERO WIDTH JOINER}"
@@ -86,4 +90,63 @@ def test_validate_text_should_detect_invisible_character_smuggling(
         )
     )
     result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+class AllowLegitimateOtherCharacters(AllowLegitimateCharacters):
+    SOMETHING = auto()
+
+
+@pytest.mark.parametrize(
+    ("text", "allow", "expected"),
+    [
+        (
+            "\N{ZERO WIDTH NO-BREAK SPACE}hello",
+            {AllowLegitimateInvisibleCharacters.LEADING_BOM},
+            Right(value="\N{ZERO WIDTH NO-BREAK SPACE}hello"),
+        ),
+        (
+            "hel\N{ZERO WIDTH NO-BREAK SPACE}lo",  # not leading
+            {AllowLegitimateInvisibleCharacters.LEADING_BOM},
+            Left(
+                value=InjectionError(
+                    "Invisible character smuggling detected",
+                    hits=[
+                        ScanHit(index=3, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")
+                    ],
+                )
+            ),
+        ),
+        (
+            "\N{ZERO WIDTH NO-BREAK SPACE}\N{ZERO WIDTH NO-BREAK SPACE}hello",  # 2nd one
+            {AllowLegitimateInvisibleCharacters.LEADING_BOM},
+            Left(
+                value=InjectionError(
+                    "Invisible character smuggling detected",
+                    hits=[
+                        ScanHit(index=1, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")
+                    ],
+                )
+            ),
+        ),
+        (
+            "\N{ZERO WIDTH NO-BREAK SPACE}hello",  # another technique's flag changes nothing here
+            {AllowLegitimateOtherCharacters.SOMETHING},
+            Left(
+                value=InjectionError(
+                    "Invisible character smuggling detected",
+                    hits=[
+                        ScanHit(index=0, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")
+                    ],
+                )
+            ),
+        ),
+    ],
+)
+def test_validate_text_should_allow_a_leading_bom_when_asked(
+    text: str,
+    allow: set[AllowLegitimateCharacters],
+    expected: Either[InjectionError, str],
+) -> None:
+    result = validate_text(text=text, allow=allow)
     assert_that(result, equal_to(expected))

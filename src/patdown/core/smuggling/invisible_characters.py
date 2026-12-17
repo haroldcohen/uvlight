@@ -1,5 +1,9 @@
+from enum import auto
+from functools import cache
+
 import regex
 
+from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
@@ -14,8 +18,15 @@ from patdown.core.scan_hit import ScanHit
 # - ZERO WIDTH JOINER or NON-JOINER after a virama: Indic half forms.
 # - ZERO WIDTH NON-JOINER between two Arabic-script letters, diacritics
 #   allowed in between: everyday Persian spelling.
-INVISIBLE_CHARACTER_RE = regex.compile(
-    r"(?V1)"
+
+
+class AllowLegitimateInvisibleCharacters(AllowLegitimateCharacters):
+    LEADING_BOM = auto()  # a byte order mark at position 0, as some Windows tools write
+
+
+LEADING_BOM_RE = r"\A\N{ZERO WIDTH NO-BREAK SPACE}(*SKIP)(*FAIL)|"
+
+INVISIBLE_CHARACTER_RE = (
     r"(?<=\p{Extended_Pictographic}[\N{VARIATION SELECTOR-16}\p{Emoji_Modifier}]?)"
     r"\N{ZERO WIDTH JOINER}(?=\p{Extended_Pictographic})(*SKIP)(*FAIL)"
     r"|(?<=\p{Canonical_Combining_Class=Virama})"
@@ -30,8 +41,17 @@ INVISIBLE_CHARACTER_RE = regex.compile(
 )
 
 
-def scan_invisible_characters(text: str) -> Either[InjectionError, str]:
-    match = INVISIBLE_CHARACTER_RE.search(text)
+@cache
+def invisible_character_re(allow: AllowLegitimateInvisibleCharacters) -> regex.Pattern[str]:
+    if AllowLegitimateInvisibleCharacters.LEADING_BOM in allow:
+        return regex.compile(LEADING_BOM_RE + INVISIBLE_CHARACTER_RE, regex.V1)
+    return regex.compile(INVISIBLE_CHARACTER_RE, regex.V1)
+
+
+def scan_invisible_characters(
+    text: str, allow: AllowLegitimateInvisibleCharacters
+) -> Either[InjectionError, str]:
+    match = invisible_character_re(allow).search(text)
     if match:
         index = match.start()
         char = text[index]
