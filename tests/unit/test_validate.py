@@ -8,8 +8,8 @@ from patdown.core.validate import validate_text
 @pytest.mark.parametrize(
     "text",
     [
-        "some text",
-        "some other text",
+        pytest.param("some text", id="plain Latin text"),
+        pytest.param("some other text", id="longer plain Latin text"),
     ],
 )
 def test_validate_text_should_accept_clean_latin_text(
