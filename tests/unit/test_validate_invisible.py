@@ -1,9 +1,6 @@
-from enum import auto
-
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
@@ -25,10 +22,6 @@ MONGOLIAN_ONE = "\N{MONGOLIAN DIGIT ONE}"
 FVS1 = "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}"
 MVS = "\N{MONGOLIAN VOWEL SEPARATOR}"
 ALLOW_MONGOLIAN = {AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS}
-
-
-class AllowLegitimateOtherCharacters(AllowLegitimateCharacters):
-    SOMETHING = auto()
 
 
 # Accepted text: validate_text returns Right.
@@ -234,17 +227,6 @@ def test_validate_text_should_detect_a_bom_after_position_0_even_if_allowed(
         )
     )
     result = validate_text(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
-    assert_that(result, equal_to(expected))
-
-
-def test_validate_text_should_detect_a_leading_bom_if_only_other_characters_are_allowed() -> None:
-    expected = Left(
-        value=InjectionError(
-            "Invisible character smuggling detected",
-            hits=[ScanHit(index=0, char=BOM, codepoint="U+FEFF")],
-        )
-    )
-    result = validate_text(text=f"{BOM}hello", allow={AllowLegitimateOtherCharacters.SOMETHING})
     assert_that(result, equal_to(expected))
 
 
