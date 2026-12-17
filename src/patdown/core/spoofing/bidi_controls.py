@@ -20,7 +20,7 @@ def scan_for_bidi_spoofing(text: str) -> Either[InjectionError, str]:
         char = text[index]
         return Left(
             InjectionError(
-                "Bidi control detected",
+                "Bidi spoofing detected",
                 hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
             )
         )

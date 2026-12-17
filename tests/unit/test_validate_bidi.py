@@ -46,7 +46,7 @@ def test_validate_text_should_detect_every_bidi_control(
 ) -> None:
     expected = Left(
         value=InjectionError(
-            "Bidi control detected",
+            "Bidi spoofing detected",
             hits=[ScanHit(index=2, char=control, codepoint=f"U+{ord(control):04X}")],
         )
     )
@@ -100,7 +100,7 @@ def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_cont
         (
             "admin\u202enimda",  # right-to-left override: displays "adminadmin"
             InjectionError(
-                "Bidi control detected",
+                "Bidi spoofing detected",
                 hits=[ScanHit(index=5, char="\u202e", codepoint="U+202E")],
             ),
         ),
@@ -108,14 +108,14 @@ def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_cont
             # numbers between two right-to-left marks display as "300 200 100"
             "transfer\u200f 100 200 300\u200f to Bob",
             InjectionError(
-                "Bidi control detected",
+                "Bidi spoofing detected",
                 hits=[ScanHit(index=8, char="\u200f", codepoint="U+200F")],
             ),
         ),
         (
             "ign\u200eore",  # left-to-right mark splitting a keyword invisibly
             InjectionError(
-                "Bidi control detected",
+                "Bidi spoofing detected",
                 hits=[ScanHit(index=3, char="\u200e", codepoint="U+200E")],
             ),
         ),

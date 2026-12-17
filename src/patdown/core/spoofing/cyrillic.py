@@ -14,7 +14,7 @@ def scan_for_cyrillic_homoglyphs(text: str) -> Either[InjectionError, str]:
         char = text[match.start()]
         return Left(
             InjectionError(
-                "Cyrillic characters detected",
+                "Cyrillic homoglyphs detected",
                 hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
             )
         )

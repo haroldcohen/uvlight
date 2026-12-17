@@ -29,21 +29,21 @@ def test_validate_text_should_accept_clean_cyrillic_text(
         (
             "p\u0430ypal",
             InjectionError(
-                "Cyrillic characters detected",
+                "Cyrillic homoglyphs detected",
                 hits=[ScanHit(index=1, char="\u0430", codepoint=f"U+{ord('\u0430'):04X}")],
             ),
         ),
         (
             "p\u0430ypal.com",
             InjectionError(
-                "Cyrillic characters detected",
+                "Cyrillic homoglyphs detected",
                 hits=[ScanHit(index=1, char="\u0430", codepoint=f"U+{ord('\u0430'):04X}")],
             ),
         ),
         (
             "pa\u1d2b",
             InjectionError(
-                "Cyrillic characters detected",
+                "Cyrillic homoglyphs detected",
                 hits=[ScanHit(index=2, char="\u1d2b", codepoint=f"U+{ord('\u1d2b'):04X}")],
             ),
         ),
