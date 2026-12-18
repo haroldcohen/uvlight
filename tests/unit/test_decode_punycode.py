@@ -109,7 +109,7 @@ def test_decode_punycode_should_detect_labels_that_are_not_lowercase(
 def test_decode_punycode_should_detect_malformed_labels_inside_labels() -> None:
     expected = Left(
         value=InjectionError(
-            "Punycode spoofing detected in a punycode label",
+            "Punycode spoofing detected",
             hits=[ScanHit(index=8, char="x", codepoint="U+0078")],
         )
     )

@@ -30,16 +30,7 @@ def decode_punycode(text: str) -> Either[InjectionError, DecodedText]:
             return decoded
         inner = decode_punycode(decoded.value)
         if isinstance(inner, Left):
-            error = inner.value
-            return Left(
-                InjectionError(
-                    error.error + IN_A_PUNYCODE_LABEL,
-                    hits=[
-                        ScanHit(index=index, char=hit.char, codepoint=hit.codepoint)
-                        for hit in error.hits
-                    ],
-                )
-            )
+            return punycode_spoofing(index, text[index])
         parts.append(text[end:index])
         start = sum(map(len, parts))
         parts.append(inner.value.text)
