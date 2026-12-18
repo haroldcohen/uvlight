@@ -81,6 +81,38 @@ def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
     assert_that(result, equal_to(expected))
 
 
+@pytest.mark.parametrize(
+    ("text", "index", "char", "error"),
+    [
+        pytest.param(
+            "Visit xn--mnchen-3ya.de \N{RIGHT-TO-LEFT OVERRIDE}abc",
+            24,
+            "\N{RIGHT-TO-LEFT OVERRIDE}",
+            "Bidi spoofing detected",
+            id="a RIGHT-TO-LEFT OVERRIDE after xn--mnchen-3ya",
+        ),
+        pytest.param(
+            "xn--mnchen-3ya\N{CYRILLIC SMALL LETTER A}",
+            14,
+            "\N{CYRILLIC SMALL LETTER A}",
+            "Cyrillic homoglyphs detected",
+            id="a Cyrillic a right after xn--mnchen-3ya",
+        ),
+    ],
+)
+def test_validate_text_should_detect_attacks_after_a_punycode_label_where_they_are_in_the_text(
+    text: str, index: int, char: str, error: str
+) -> None:
+    expected = Left(
+        value=InjectionError(
+            error,
+            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+        )
+    )
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
 def test_validate_text_should_detect_a_leading_bom_in_a_decoded_label_even_if_allowed() -> None:
     expected = Left(
         value=InjectionError(
