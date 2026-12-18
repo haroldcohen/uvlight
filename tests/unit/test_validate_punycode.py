@@ -66,6 +66,13 @@ def test_validate_text_should_accept_clean_punycode_labels(
             "Cyrillic homoglyphs detected in a punycode label",
             id="a spoofed label after a clean one",
         ),
+        pytest.param(
+            "https://xn--xn--pypal-4ve-.com",
+            8,
+            "\N{CYRILLIC SMALL LETTER A}",
+            "Cyrillic homoglyphs detected in a punycode label",
+            id="xn--xn--pypal-4ve- decodes to the spoofed label xn--pypal-4ve",
+        ),
     ],
 )
 def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
@@ -81,9 +88,27 @@ def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
     assert_that(result, equal_to(expected))
 
 
+def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label() -> None:
+    expected = Left(
+        value=InjectionError(
+            "Cyrillic homoglyphs detected in a punycode label",
+            hits=[ScanHit(index=0, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
+        )
+    )
+    result = validate_text(text="xn--80ak6aa92e\N{LATIN SMALL LETTER E WITH ACUTE}")
+    assert_that(result, equal_to(expected))
+
+
 @pytest.mark.parametrize(
     ("text", "index", "char", "error"),
     [
+        pytest.param(
+            "\N{RIGHT-TO-LEFT OVERRIDE}abc xn--mnchen-3ya.de",
+            0,
+            "\N{RIGHT-TO-LEFT OVERRIDE}",
+            "Bidi spoofing detected",
+            id="a RIGHT-TO-LEFT OVERRIDE before xn--mnchen-3ya",
+        ),
         pytest.param(
             "Visit xn--mnchen-3ya.de \N{RIGHT-TO-LEFT OVERRIDE}abc",
             24,
@@ -100,7 +125,7 @@ def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
         ),
     ],
 )
-def test_validate_text_should_detect_attacks_after_a_punycode_label_where_they_are_in_the_text(
+def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_are_in_the_text(
     text: str, index: int, char: str, error: str
 ) -> None:
     expected = Left(
@@ -113,16 +138,46 @@ def test_validate_text_should_detect_attacks_after_a_punycode_label_where_they_a
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_a_leading_bom_in_a_decoded_label_even_if_allowed() -> None:
+@pytest.mark.parametrize(
+    ("text", "allowed", "index", "char"),
+    [
+        pytest.param(
+            "xn--paypal-hk68a.com",
+            AllowLegitimateInvisibleCharacters.LEADING_BOM,
+            0,
+            "\N{ZERO WIDTH NO-BREAK SPACE}",
+            id="xn--paypal-hk68a decodes to paypal after a leading BOM",
+        ),
+        pytest.param(
+            "Visit xn--mnchen-3ya.de, then xn--h6e5bb",
+            AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS,
+            30,
+            "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}",
+            id="xn--h6e5bb decodes to Mongolian spelling, in a label after another label",
+        ),
+    ],
+)
+def test_validate_text_should_detect_invisible_characters_in_a_decoded_label_even_if_allowed(
+    text: str, allowed: AllowLegitimateInvisibleCharacters, index: int, char: str
+) -> None:
     expected = Left(
         value=InjectionError(
             "Invisible character smuggling detected in a punycode label",
-            hits=[ScanHit(index=0, char="\N{ZERO WIDTH NO-BREAK SPACE}", codepoint="U+FEFF")],
+            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
         )
     )
-    result = validate_text(
-        text="xn--paypal-hk68a.com", allow={AllowLegitimateInvisibleCharacters.LEADING_BOM}
+    result = validate_text(text=text, allow={allowed})
+    assert_that(result, equal_to(expected))
+
+
+def test_validate_text_should_detect_an_invisible_character_before_a_label_hiding_another() -> None:
+    expected = Left(
+        value=InjectionError(
+            "Invisible character smuggling detected",
+            hits=[ScanHit(index=0, char="\N{ZERO WIDTH SPACE}", codepoint="U+200B")],
+        )
     )
+    result = validate_text(text="\N{ZERO WIDTH SPACE}xn--paypal-hk68a.com")
     assert_that(result, equal_to(expected))
 
 
@@ -168,4 +223,15 @@ def test_validate_text_should_detect_punycode_labels_that_are_not_lowercase(
         )
     )
     result = validate_text(text=text)
+    assert_that(result, equal_to(expected))
+
+
+def test_validate_text_should_detect_malformed_punycode_labels_inside_punycode_labels() -> None:
+    expected = Left(
+        value=InjectionError(
+            "Punycode spoofing detected in a punycode label",
+            hits=[ScanHit(index=8, char="x", codepoint="U+0078")],
+        )
+    )
+    result = validate_text(text="https://xn--xn--zz-.com")
     assert_that(result, equal_to(expected))
