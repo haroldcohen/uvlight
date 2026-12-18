@@ -3,6 +3,7 @@ from functools import partial
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, only
 from patdown.core.either import Either, Right
+from patdown.core.encoding_based.punycode import scan_for_punycode_spoofing
 from patdown.core.injection_error import InjectionError
 from patdown.core.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
@@ -12,7 +13,6 @@ from patdown.core.smuggling.tag_characters import scan_for_tag_character_smuggli
 from patdown.core.smuggling.variation_selectors import scan_for_variation_selector_smuggling
 from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
 from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
-from patdown.core.spoofing.punycode import scan_for_punycode_spoofing
 
 
 def validate_text(
