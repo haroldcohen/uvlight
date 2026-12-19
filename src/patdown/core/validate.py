@@ -22,6 +22,7 @@ from patdown.core.spoofing.fullwidth import (
     AllowLegitimateFullwidthLetters,
     scan_for_fullwidth_homoglyphs,
 )
+from patdown.core.spoofing.idna_dots import scan_for_idna_dot_homoglyphs
 from patdown.core.spoofing.math_letters import (
     AllowLegitimateMathLetters,
     scan_for_math_letter_homoglyphs,
@@ -62,6 +63,7 @@ def scan_decoded_text(
             ),
             "Math letter homoglyphs detected",
         ),
+        (scan_for_idna_dot_homoglyphs, "IDNA dot homoglyphs detected"),
         (
             partial(
                 scan_for_variation_selector_smuggling,
