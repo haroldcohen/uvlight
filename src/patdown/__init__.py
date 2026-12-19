@@ -1,5 +1,6 @@
 """patdown: fast detection of Unicode and text spoofing."""
 
+from patdown.api.validate_path import validate_path
 from patdown.api.validate_text import validate_text
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.either import Either, Left, Right
@@ -24,5 +25,6 @@ __all__ = [
     "Right",
     "ScanHit",
     "__version__",
+    "validate_path",
     "validate_text",
 ]

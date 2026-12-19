@@ -1,0 +1,70 @@
+from collections.abc import Callable
+from functools import partial
+
+from patdown.core.either import Either, Left, Right
+from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
+from patdown.core.text.smuggling.control_characters import scan_for_control_character_smuggling
+from patdown.core.text.smuggling.invisible_characters import (
+    AllowLegitimateInvisibleCharacters,
+    scan_for_invisible_character_smuggling,
+)
+from patdown.core.text.smuggling.tag_characters import scan_for_tag_character_smuggling
+from patdown.core.text.smuggling.variation_selectors import (
+    AllowLegitimateVariationSelectors,
+    scan_for_variation_selector_smuggling,
+)
+from patdown.core.text.spoofing.bidi_controls import scan_for_bidi_spoofing
+from patdown.core.text.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
+from patdown.core.text.spoofing.fullwidth import (
+    AllowLegitimateFullwidthLetters,
+    scan_for_fullwidth_homoglyphs,
+)
+from patdown.core.text.spoofing.math_letters import (
+    AllowLegitimateMathLetters,
+    scan_for_math_letter_homoglyphs,
+)
+
+__all__ = ["validate_path"]
+
+
+def validate_path(path: str) -> Either[list[InjectionError], str]:
+    """Check a path for spoofing and smuggling.
+
+    Punycode decoding and the IDNA dot check are left out: they are about
+    domain names, not paths.
+    """
+    scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
+        (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
+        (
+            partial(scan_for_fullwidth_homoglyphs, allow=AllowLegitimateFullwidthLetters(0)),
+            "Fullwidth homoglyphs detected",
+        ),
+        (
+            partial(scan_for_math_letter_homoglyphs, allow=AllowLegitimateMathLetters(0)),
+            "Math letter homoglyphs detected",
+        ),
+        (
+            partial(
+                scan_for_variation_selector_smuggling, allow=AllowLegitimateVariationSelectors(0)
+            ),
+            "Variation selector smuggling detected",
+        ),
+        (scan_for_tag_character_smuggling, "Tag character smuggling detected"),
+        (scan_for_bidi_spoofing, "Bidi spoofing detected"),
+        (
+            partial(
+                scan_for_invisible_character_smuggling, allow=AllowLegitimateInvisibleCharacters(0)
+            ),
+            "Invisible character smuggling detected",
+        ),
+        (scan_for_control_character_smuggling, "Control character smuggling detected"),
+    ]
+    errors: list[InjectionError] = []
+    for scan, attack in scanners:
+        hits = scan(path)
+        if hits:
+            errors.append(InjectionError(attack, hits=hits))
+    if errors:
+        return Left(value=errors)
+    return Right(value=path)
