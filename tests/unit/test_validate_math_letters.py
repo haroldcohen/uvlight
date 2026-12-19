@@ -5,7 +5,7 @@ from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.spoofing.math_letters import AllowLegitimateMathLetters
-from patdown.core.validate import validate_text
+from patdown.validate import validate_text
 
 BOLD_PAYPAL = (
     "\N{MATHEMATICAL BOLD SMALL P}\N{MATHEMATICAL BOLD SMALL A}"

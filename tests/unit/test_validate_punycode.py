@@ -9,7 +9,7 @@ from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisible
 from patdown.core.smuggling.variation_selectors import AllowLegitimateVariationSelectors
 from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
 from patdown.core.spoofing.math_letters import AllowLegitimateMathLetters
-from patdown.core.validate import validate_text
+from patdown.validate import validate_text
 
 # Accepted text: validate_text returns Right.
 

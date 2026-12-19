@@ -5,7 +5,7 @@ from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
-from patdown.core.validate import validate_text
+from patdown.validate import validate_text
 
 FULLWIDTH_PAYPAL = (
     "\N{FULLWIDTH LATIN SMALL LETTER P}\N{FULLWIDTH LATIN SMALL LETTER A}"

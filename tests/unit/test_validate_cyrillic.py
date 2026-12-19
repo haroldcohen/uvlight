@@ -4,7 +4,7 @@ from hamcrest import assert_that, equal_to
 from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
-from patdown.core.validate import validate_text
+from patdown.validate import validate_text
 
 # Accepted text: validate_text returns Right.
 
