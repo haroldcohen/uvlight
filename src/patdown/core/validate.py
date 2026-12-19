@@ -22,6 +22,10 @@ from patdown.core.spoofing.fullwidth import (
     AllowLegitimateFullwidthLetters,
     scan_for_fullwidth_homoglyphs,
 )
+from patdown.core.spoofing.math_letters import (
+    AllowLegitimateMathLetters,
+    scan_for_math_letter_homoglyphs,
+)
 
 
 def validate_text(
@@ -50,6 +54,13 @@ def scan_decoded_text(
                 allow=only(AllowLegitimateFullwidthLetters, allow),
             ),
             "Fullwidth homoglyphs detected",
+        ),
+        (
+            partial(
+                scan_for_math_letter_homoglyphs,
+                allow=only(AllowLegitimateMathLetters, allow),
+            ),
+            "Math letter homoglyphs detected",
         ),
         (
             partial(
