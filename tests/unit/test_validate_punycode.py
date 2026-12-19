@@ -61,10 +61,12 @@ def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
     text: str, index: int, char: str, error: str
 ) -> None:
     expected = Left(
-        value=InjectionError(
-            error,
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-        )
+        value=[
+            InjectionError(
+                error,
+                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+            )
+        ]
     )
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
@@ -72,10 +74,12 @@ def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(
 
 def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label() -> None:
     expected = Left(
-        value=InjectionError(
-            "Cyrillic homoglyphs detected in a punycode label",
-            hits=[ScanHit(index=0, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
-        )
+        value=[
+            InjectionError(
+                "Cyrillic homoglyphs detected in a punycode label",
+                hits=[ScanHit(index=0, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
+            )
+        ]
     )
     result = validate_text(text="xn--80ak6aa92e\N{LATIN SMALL LETTER E WITH ACUTE}")
     assert_that(result, equal_to(expected))
@@ -118,10 +122,12 @@ def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_
     text: str, index: int, char: str, error: str
 ) -> None:
     expected = Left(
-        value=InjectionError(
-            error,
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-        )
+        value=[
+            InjectionError(
+                error,
+                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+            )
+        ]
     )
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
@@ -150,10 +156,12 @@ def test_validate_text_should_detect_invisible_characters_in_a_decoded_label_eve
     text: str, allowed: AllowLegitimateInvisibleCharacters, index: int, char: str
 ) -> None:
     expected = Left(
-        value=InjectionError(
-            "Punycode spoofing detected",
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-        )
+        value=[
+            InjectionError(
+                "Punycode spoofing detected",
+                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+            )
+        ]
     )
     result = validate_text(text=text, allow={allowed})
     assert_that(result, equal_to(expected))

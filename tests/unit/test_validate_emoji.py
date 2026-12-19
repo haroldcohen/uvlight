@@ -81,7 +81,7 @@ def test_validate_text_should_detect_variation_selector_smuggling(
     text: str,
     expected_injection_error: InjectionError,
 ) -> None:
-    expected = Left(value=expected_injection_error)
+    expected = Left(value=[expected_injection_error])
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
 
@@ -151,6 +151,6 @@ def test_validate_text_should_detect_tag_character_smuggling(
     text: str,
     expected_injection_error: InjectionError,
 ) -> None:
-    expected = Left(value=expected_injection_error)
+    expected = Left(value=[expected_injection_error])
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))

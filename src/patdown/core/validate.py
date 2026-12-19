@@ -19,13 +19,16 @@ from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
 
 def validate_text(
     text: str, allow: Collection[AllowLegitimateCharacters] = frozenset()
-) -> Either[InjectionError, str]:
-    return decode_punycode(text).bind(partial(scan_decoded_text, allow=allow))
+) -> Either[list[InjectionError], str]:
+    decoded = decode_punycode(text)
+    if isinstance(decoded, Left):
+        return Left(value=[decoded.value])
+    return scan_decoded_text(decoded.value, allow)
 
 
 def scan_decoded_text(
     decoded: DecodedText, allow: Collection[AllowLegitimateCharacters]
-) -> Either[InjectionError, str]:
+) -> Either[list[InjectionError], str]:
     scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
         (scan_for_variation_selector_smuggling, "Variation selector smuggling detected"),
@@ -42,5 +45,5 @@ def scan_decoded_text(
     for scan, attack in scanners:
         hits = scan(decoded.text)
         if hits:
-            return Left(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
+            return Left(value=[locate_in_original_text(InjectionError(attack, hits=hits), decoded)])
     return Right(value=decoded.original)

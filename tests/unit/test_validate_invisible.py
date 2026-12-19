@@ -200,10 +200,12 @@ def test_validate_text_should_detect_invisible_character_smuggling(
 ) -> None:
     char = text[index]
     expected = Left(
-        value=InjectionError(
-            "Invisible character smuggling detected",
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-        )
+        value=[
+            InjectionError(
+                "Invisible character smuggling detected",
+                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+            )
+        ]
     )
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
@@ -221,10 +223,12 @@ def test_validate_text_should_detect_a_bom_after_position_0_even_if_allowed(
     index: int,
 ) -> None:
     expected = Left(
-        value=InjectionError(
-            "Invisible character smuggling detected",
-            hits=[ScanHit(index=index, char=BOM, codepoint="U+FEFF")],
-        )
+        value=[
+            InjectionError(
+                "Invisible character smuggling detected",
+                hits=[ScanHit(index=index, char=BOM, codepoint="U+FEFF")],
+            )
+        ]
     )
     result = validate_text(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
     assert_that(result, equal_to(expected))
@@ -254,10 +258,12 @@ def test_validate_text_should_detect_misplaced_mongolian_variation_selectors(
 ) -> None:
     char = text[index]
     expected = Left(
-        value=InjectionError(
-            "Invisible character smuggling detected",
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-        )
+        value=[
+            InjectionError(
+                "Invisible character smuggling detected",
+                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+            )
+        ]
     )
     result = validate_text(text=text, allow=ALLOW_MONGOLIAN)
     assert_that(result, equal_to(expected))
@@ -266,10 +272,12 @@ def test_validate_text_should_detect_misplaced_mongolian_variation_selectors(
 def test_validate_text_should_detect_two_mongolian_variation_selectors_in_a_row() -> None:
     text = f"{MONGOLIAN_A}{FVS1}\N{MONGOLIAN FREE VARIATION SELECTOR TWO}"
     expected = Left(
-        value=InjectionError(
-            "Variation selector smuggling detected",
-            hits=[ScanHit(index=1, char=FVS1, codepoint="U+180B")],
-        )
+        value=[
+            InjectionError(
+                "Variation selector smuggling detected",
+                hits=[ScanHit(index=1, char=FVS1, codepoint="U+180B")],
+            )
+        ]
     )
     result = validate_text(text=text, allow=ALLOW_MONGOLIAN)
     assert_that(result, equal_to(expected))

@@ -71,10 +71,12 @@ def test_validate_text_should_detect_every_bidi_control(
     control: str,
 ) -> None:
     expected = Left(
-        value=InjectionError(
-            "Bidi spoofing detected",
-            hits=[ScanHit(index=2, char=control, codepoint=f"U+{ord(control):04X}")],
-        )
+        value=[
+            InjectionError(
+                "Bidi spoofing detected",
+                hits=[ScanHit(index=2, char=control, codepoint=f"U+{ord(control):04X}")],
+            )
+        ]
     )
     result = validate_text(text=f"ab{control}cd")
     assert_that(result, equal_to(expected))
@@ -97,10 +99,12 @@ def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_cont
     neighbour: str,
 ) -> None:
     expected = Left(
-        value=InjectionError(
-            "Invisible character smuggling detected",
-            hits=[ScanHit(index=2, char=neighbour, codepoint=f"U+{ord(neighbour):04X}")],
-        )
+        value=[
+            InjectionError(
+                "Invisible character smuggling detected",
+                hits=[ScanHit(index=2, char=neighbour, codepoint=f"U+{ord(neighbour):04X}")],
+            )
+        ]
     )
     result = validate_text(text=f"ab{neighbour}cd")
     assert_that(result, equal_to(expected))
@@ -139,6 +143,6 @@ def test_validate_text_should_detect_bidi_spoofing(
     text: str,
     expected_injection_error: InjectionError,
 ) -> None:
-    expected = Left(value=expected_injection_error)
+    expected = Left(value=[expected_injection_error])
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))

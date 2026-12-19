@@ -65,6 +65,6 @@ def test_validate_text_should_detect_cyrillic_homoglyph(
     text: str,
     expected_injection_error: InjectionError,
 ) -> None:
-    expected = Left(value=expected_injection_error)
+    expected = Left(value=[expected_injection_error])
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
