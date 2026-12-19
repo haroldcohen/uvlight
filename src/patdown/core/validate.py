@@ -27,6 +27,7 @@ def scan_decoded_text(
 ) -> Either[InjectionError, str]:
     scanners = [
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
+        (scan_for_variation_selector_smuggling, "Variation selector smuggling detected"),
     ]
     for scan, attack in scanners:
         hits = scan(decoded.text)
@@ -34,7 +35,6 @@ def scan_decoded_text(
             return Left(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
     result = (
         Right(value=decoded.text)
-        .bind(scan_for_variation_selector_smuggling)
         .bind(scan_for_tag_character_smuggling)
         .bind(scan_for_bidi_spoofing)
         .bind(
