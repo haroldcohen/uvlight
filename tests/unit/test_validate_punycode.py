@@ -169,7 +169,7 @@ def test_validate_text_should_detect_invisible_characters_in_a_decoded_label_eve
     expected = Left(
         value=[
             InjectionError(
-                "Punycode spoofing detected",
+                "Malformed punycode detected",
                 hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
             )
         ]
@@ -199,7 +199,7 @@ def test_validate_text_should_detect_broken_punycode_labels_and_keep_scanning() 
     expected = Left(
         value=[
             InjectionError(
-                "Punycode spoofing detected",
+                "Malformed punycode detected",
                 hits=[
                     ScanHit(index=0, char="x", codepoint="U+0078"),
                     ScanHit(index=7, char="x", codepoint="U+0078"),

@@ -27,7 +27,7 @@ def validate_text(
     errors: list[InjectionError] = []
     if decoded.broken_labels:
         errors.append(
-            InjectionError("Punycode spoofing detected", hits=list(decoded.broken_labels))
+            InjectionError("Malformed punycode detected", hits=list(decoded.broken_labels))
         )
     errors.extend(scan_decoded_text(decoded, allow))
     if errors:
