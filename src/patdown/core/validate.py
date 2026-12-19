@@ -7,6 +7,7 @@ from patdown.core.either import Either, Left, Right
 from patdown.core.encoding_based.punycode import decode_punycode, locate_in_original_text
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
+from patdown.core.smuggling.control_characters import scan_for_control_character_smuggling
 from patdown.core.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
     scan_for_invisible_character_smuggling,
@@ -80,6 +81,7 @@ def scan_decoded_text(
             ),
             "Invisible character smuggling detected",
         ),
+        (scan_for_control_character_smuggling, "Control character smuggling detected"),
     ]
     errors: list[InjectionError] = []
     for scan, attack in scanners:

@@ -1,0 +1,17 @@
+import regex
+
+from patdown.core.scan_hit import ScanHit
+
+# Control characters (C0, DELETE, C1) have no place in text but tab, line feed
+# and carriage return. The rest hide or rewrite what a human sees: a NUL
+# truncates the text for some readers, backspaces overwrite it, and ESC or a
+# C1 control starts an ANSI sequence that recolours, hides or retitles a
+# terminal.
+CONTROL_CHARACTER_RE = regex.compile(r"[\p{Cc}--[\t\n\r]]", regex.V1)
+
+
+def scan_for_control_character_smuggling(text: str) -> list[ScanHit]:
+    return [
+        ScanHit.of(match.start(), text[match.start()])
+        for match in CONTROL_CHARACTER_RE.finditer(text)
+    ]
