@@ -1,8 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, ScanHit, validate_text
-from patdown.core.either import Left, Right
+from patdown import InjectionError, Left, Right, ScanHit, validate_text
 
 # Accepted text: validate_text returns Right.
 

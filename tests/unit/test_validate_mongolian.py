@@ -5,10 +5,11 @@ from patdown import (
     AllowLegitimateInvisibleCharacters,
     AllowLegitimateVariationSelectors,
     InjectionError,
+    Left,
+    Right,
     ScanHit,
     validate_text,
 )
-from patdown.core.either import Left, Right
 
 MONGOLIAN_A = "\N{MONGOLIAN LETTER A}"
 MONGOLIAN_NA = "\N{MONGOLIAN LETTER NA}"

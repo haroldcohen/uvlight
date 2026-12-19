@@ -8,10 +8,11 @@ from patdown import (
     AllowLegitimateMathLetters,
     AllowLegitimateVariationSelectors,
     InjectionError,
+    Left,
+    Right,
     ScanHit,
     validate_text,
 )
-from patdown.core.either import Left, Right
 
 # Accepted text: validate_text returns Right.
 

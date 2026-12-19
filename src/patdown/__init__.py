@@ -2,6 +2,7 @@
 
 from patdown.api.validate import validate_text
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
@@ -17,7 +18,10 @@ __all__ = [
     "AllowLegitimateInvisibleCharacters",
     "AllowLegitimateMathLetters",
     "AllowLegitimateVariationSelectors",
+    "Either",
     "InjectionError",
+    "Left",
+    "Right",
     "ScanHit",
     "__version__",
     "validate_text",

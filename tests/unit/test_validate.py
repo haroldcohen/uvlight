@@ -1,8 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, ScanHit, validate_text
-from patdown.core.either import Left, Right
+from patdown import Either, InjectionError, Left, Right, ScanHit, validate_text
 
 # Accepted text: validate_text returns Right.
 
@@ -18,7 +17,7 @@ def test_validate_text_should_accept_clean_latin_text(
     text: str,
 ) -> None:
     expected = Right(value=text)
-    result = validate_text(text=text)
+    result: Either[list[InjectionError], str] = validate_text(text=text)
     assert_that(result, equal_to(expected))
 
 
