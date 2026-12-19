@@ -15,7 +15,6 @@ No order or priority yet.
 
 ## Paths
 - Encoded traversal: single, double, overlong UTF-8.
-- Absolute or rooted paths: POSIX, drive, UNC, `\\?\`, home, `file:`.
 - Windows reserved device names.
 - NTFS alternate data streams.
 - Trailing dots or spaces.

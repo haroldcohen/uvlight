@@ -4,6 +4,7 @@ from functools import partial
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.path.dot_and_slash_homoglyphs import scan_for_dot_and_slash_homoglyphs
+from patdown.core.path.rooted import scan_for_rooted_path
 from patdown.core.path.traversal import scan_for_path_traversal
 from patdown.core.scan_hit import ScanHit
 from patdown.core.text.smuggling.control_characters import scan_for_control_character_smuggling
@@ -62,6 +63,7 @@ def validate_path(path: str) -> Either[list[InjectionError], str]:
         ),
         (scan_for_control_character_smuggling, "Control character smuggling detected"),
         (scan_for_dot_and_slash_homoglyphs, "Dot and slash homoglyphs detected"),
+        (scan_for_rooted_path, "Rooted path detected"),
         (scan_for_path_traversal, "Path traversal detected"),
     ]
     errors: list[InjectionError] = []
