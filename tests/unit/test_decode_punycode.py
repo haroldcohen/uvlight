@@ -2,12 +2,10 @@ import pytest
 from hamcrest import assert_that, equal_to
 
 from patdown.core.decoded_text import DecodedLabel, DecodedText
-from patdown.core.either import Left, Right
 from patdown.core.encoding_based.punycode import decode_punycode
-from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 
-# Accepted text: decode_punycode returns Right.
+# Accepted text: decode_punycode finds no broken label.
 
 
 @pytest.mark.parametrize(
@@ -21,7 +19,7 @@ from patdown.core.scan_hit import ScanHit
     ],
 )
 def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) -> None:
-    expected = Right(value=DecodedText(original=text, text=text, labels=()))
+    expected = DecodedText(original=text, text=text, labels=())
     result = decode_punycode(text)
     assert_that(result, equal_to(expected))
 
@@ -70,12 +68,13 @@ def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) 
 def test_decode_punycode_should_accept_labels_decoded_where_they_are(
     text: str, decoded: str, labels: tuple[DecodedLabel, ...]
 ) -> None:
-    expected = Right(value=DecodedText(original=text, text=decoded, labels=labels))
+    expected = DecodedText(original=text, text=decoded, labels=labels)
     result = decode_punycode(text)
     assert_that(result, equal_to(expected))
 
 
-# Detected attacks: decode_punycode returns Left.
+# Detected attacks: decode_punycode reports each broken label, leaves it as it is
+# and decodes the rest.
 
 
 @pytest.mark.parametrize(
@@ -88,11 +87,11 @@ def test_decode_punycode_should_accept_labels_decoded_where_they_are(
     ],
 )
 def test_decode_punycode_should_detect_labels_that_do_not_decode(text: str, index: int) -> None:
-    expected = Left(
-        value=InjectionError(
-            "Punycode spoofing detected",
-            hits=[ScanHit(index=index, char="x", codepoint="U+0078")],
-        )
+    expected = DecodedText(
+        original=text,
+        text=text,
+        labels=(),
+        broken_labels=(ScanHit(index=index, char="x", codepoint="U+0078"),),
     )
     result = decode_punycode(text)
     assert_that(result, equal_to(expected))
@@ -111,11 +110,11 @@ def test_decode_punycode_should_detect_labels_that_do_not_decode(text: str, inde
 def test_decode_punycode_should_detect_labels_that_are_not_lowercase(
     text: str, index: int, char: str
 ) -> None:
-    expected = Left(
-        value=InjectionError(
-            "Punycode spoofing detected",
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-        )
+    expected = DecodedText(
+        original=text,
+        text=text,
+        labels=(),
+        broken_labels=(ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}"),),
     )
     result = decode_punycode(text)
     assert_that(result, equal_to(expected))
@@ -153,22 +152,63 @@ def test_decode_punycode_should_detect_labels_that_are_not_lowercase(
 def test_decode_punycode_should_detect_labels_that_decode_to_invisible_characters(
     text: str, index: int, char: str
 ) -> None:
-    expected = Left(
-        value=InjectionError(
-            "Punycode spoofing detected",
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-        )
+    expected = DecodedText(
+        original=text,
+        text=text,
+        labels=(),
+        broken_labels=(ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}"),),
     )
     result = decode_punycode(text)
     assert_that(result, equal_to(expected))
 
 
 def test_decode_punycode_should_detect_malformed_labels_inside_labels() -> None:
-    expected = Left(
-        value=InjectionError(
-            "Punycode spoofing detected",
-            hits=[ScanHit(index=8, char="x", codepoint="U+0078")],
-        )
+    text = "https://xn--xn--zz-.com"
+    expected = DecodedText(
+        original=text,
+        text=text,
+        labels=(),
+        broken_labels=(ScanHit(index=8, char="x", codepoint="U+0078"),),
     )
-    result = decode_punycode("https://xn--xn--zz-.com")
+    result = decode_punycode(text)
+    assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "decoded", "labels", "broken_labels"),
+    [
+        pytest.param(
+            "xn--zz.xn--mnchen-3ya.de",
+            "xn--zz.m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen.de",
+            (DecodedLabel(original=range(7, 21), decoded=range(7, 14)),),
+            (ScanHit(index=0, char="x", codepoint="U+0078"),),
+            id="a broken label before a good one",
+        ),
+        pytest.param(
+            "xn--mnchen-3ya.xn--zz",
+            "m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen.xn--zz",
+            (DecodedLabel(original=range(14), decoded=range(7)),),
+            (ScanHit(index=15, char="x", codepoint="U+0078"),),
+            id="a broken label after a good one",
+        ),
+        pytest.param(
+            "xn--zz xn--99999a",
+            "xn--zz xn--99999a",
+            (),
+            (
+                ScanHit(index=0, char="x", codepoint="U+0078"),
+                ScanHit(index=7, char="x", codepoint="U+0078"),
+            ),
+            id="two broken labels",
+        ),
+    ],
+)
+def test_decode_punycode_should_detect_every_broken_label_and_decode_the_rest(
+    text: str,
+    decoded: str,
+    labels: tuple[DecodedLabel, ...],
+    broken_labels: tuple[ScanHit, ...],
+) -> None:
+    expected = DecodedText(original=text, text=decoded, labels=labels, broken_labels=broken_labels)
+    result = decode_punycode(text)
     assert_that(result, equal_to(expected))

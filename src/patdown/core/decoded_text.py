@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from patdown.core.scan_hit import ScanHit
+
 
 @dataclass(frozen=True)
 class DecodedLabel:
@@ -16,6 +18,7 @@ class DecodedText:
     original: str
     text: str
     labels: tuple[DecodedLabel, ...]
+    broken_labels: tuple[ScanHit, ...] = ()  # labels that could not be decoded, left as they are
 
     def label_at(self, index: int) -> DecodedLabel | None:
         """The label whose decoded text holds `index` of `text`, if any."""

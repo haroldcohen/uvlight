@@ -24,14 +24,20 @@ def validate_text(
     text: str, allow: Collection[AllowLegitimateCharacters] = frozenset()
 ) -> Either[list[InjectionError], str]:
     decoded = decode_punycode(text)
-    if isinstance(decoded, Left):
-        return Left(value=[decoded.value])
-    return scan_decoded_text(decoded.value, allow)
+    errors: list[InjectionError] = []
+    if decoded.broken_labels:
+        errors.append(
+            InjectionError("Punycode spoofing detected", hits=list(decoded.broken_labels))
+        )
+    errors.extend(scan_decoded_text(decoded, allow))
+    if errors:
+        return Left(value=errors)
+    return Right(value=text)
 
 
 def scan_decoded_text(
     decoded: DecodedText, allow: Collection[AllowLegitimateCharacters]
-) -> Either[list[InjectionError], str]:
+) -> list[InjectionError]:
     scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
         (
@@ -56,6 +62,4 @@ def scan_decoded_text(
         hits = scan(decoded.text)
         if hits:
             errors.extend(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
-    if errors:
-        return Left(value=errors)
-    return Right(value=decoded.original)
+    return errors

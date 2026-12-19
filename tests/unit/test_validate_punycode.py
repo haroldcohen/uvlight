@@ -193,3 +193,23 @@ def test_validate_text_should_detect_homoglyphs_in_and_out_of_a_punycode_label_a
     )
     result = validate_text(text="p\N{CYRILLIC SMALL LETTER A}ypal xn--pypal-4ve.com")
     assert_that(result, equal_to(expected))
+
+
+def test_validate_text_should_detect_broken_punycode_labels_and_keep_scanning() -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "Punycode spoofing detected",
+                hits=[
+                    ScanHit(index=0, char="x", codepoint="U+0078"),
+                    ScanHit(index=7, char="x", codepoint="U+0078"),
+                ],
+            ),
+            InjectionError(
+                "Cyrillic homoglyphs detected",
+                hits=[ScanHit(index=19, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
+            ),
+        ]
+    )
+    result = validate_text(text="xn--zz xn--99999a p\N{CYRILLIC SMALL LETTER A}ypal")
+    assert_that(result, equal_to(expected))

@@ -11,7 +11,8 @@ from patdown.core.scan_hit import ScanHit
 # through DNS. The browser shows the decoded text, so "xn--pypal-4ve" displays
 # as "paypal" spelled with a Cyrillic a. Each label is decoded, again and again
 # while the decoded text holds labels, so that the scanners read what the label
-# hides. A label that does not decode has no honest use, so it is rejected; its
+# hides. A label that does not decode has no honest use, so it is reported as
+# broken, left as it is, and decoding goes on with the rest of the text; its
 # hit names the label's first character. So is a label with a capital letter:
 # browsers and DNS ignore case, but IDNA lowercases a domain before encoding it,
 # so capitals mean someone wrote the label by hand to slip past a filter. Its
@@ -28,43 +29,51 @@ FORBIDDEN_IN_A_LABEL_RE = regex.compile(
 )
 
 
-def decode_punycode(text: str) -> Either[InjectionError, DecodedText]:
+def decode_punycode(text: str) -> DecodedText:
     parts: list[str] = []
     labels: list[DecodedLabel] = []
+    broken_labels: list[ScanHit] = []
     end = 0
     for match in PUNYCODE_LABEL_RE.finditer(text):
         index = match.start()
         decoded = decode_label(match.group(), index)
         if isinstance(decoded, Left):
-            return decoded
+            broken_labels.append(decoded.value)
+            continue
         inner = decode_punycode(decoded.value)
-        if isinstance(inner, Left):
-            return punycode_spoofing(index, text[index])
+        if inner.broken_labels:
+            broken_labels.append(ScanHit.of(index, text[index]))
+            continue
         parts.append(text[end:index])
         start = sum(map(len, parts))
-        parts.append(inner.value.text)
+        parts.append(inner.text)
         labels.append(
             DecodedLabel(
                 original=range(index, match.end()),
-                decoded=range(start, start + len(inner.value.text)),
+                decoded=range(start, start + len(inner.text)),
             )
         )
         end = match.end()
     parts.append(text[end:])
-    return Right(value=DecodedText(original=text, text="".join(parts), labels=tuple(labels)))
+    return DecodedText(
+        original=text,
+        text="".join(parts),
+        labels=tuple(labels),
+        broken_labels=tuple(broken_labels),
+    )
 
 
-def decode_label(label: str, index: int) -> Either[InjectionError, str]:
+def decode_label(label: str, index: int) -> Either[ScanHit, str]:
     capital = CAPITAL_RE.search(label)
     if capital:
-        return punycode_spoofing(index, capital.group())
+        return Left(value=ScanHit.of(index, capital.group()))
     try:
         decoded = label[4:].encode().decode("punycode")
     except UnicodeError:
-        return punycode_spoofing(index, label[0])
+        return Left(value=ScanHit.of(index, label[0]))
     forbidden = FORBIDDEN_IN_A_LABEL_RE.search(decoded)
     if forbidden:
-        return punycode_spoofing(index, forbidden.group())
+        return Left(value=ScanHit.of(index, forbidden.group()))
     return Right(value=decoded)
 
 
@@ -88,12 +97,3 @@ def locate_in_original_text(error: InjectionError, decoded: DecodedText) -> list
     if inside:
         errors.append(InjectionError(f"{error.error} in a punycode label", hits=inside))
     return errors
-
-
-def punycode_spoofing(index: int, char: str) -> Left[InjectionError]:
-    return Left(
-        InjectionError(
-            "Punycode spoofing detected",
-            hits=[ScanHit.of(index, char)],
-        )
-    )
