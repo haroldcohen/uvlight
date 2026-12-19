@@ -25,9 +25,15 @@ def validate_text(
 def scan_decoded_text(
     decoded: DecodedText, allow: Collection[AllowLegitimateCharacters]
 ) -> Either[InjectionError, str]:
+    scanners = [
+        (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
+    ]
+    for scan, attack in scanners:
+        hits = scan(decoded.text)
+        if hits:
+            return Left(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
     result = (
         Right(value=decoded.text)
-        .bind(scan_for_cyrillic_homoglyphs)
         .bind(scan_for_variation_selector_smuggling)
         .bind(scan_for_tag_character_smuggling)
         .bind(scan_for_bidi_spoofing)
