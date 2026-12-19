@@ -60,9 +60,7 @@ def invisible_character_re(allow: AllowLegitimateInvisibleCharacters) -> regex.P
 def scan_for_invisible_character_smuggling(
     text: str, allow: AllowLegitimateInvisibleCharacters
 ) -> list[ScanHit]:
-    match = invisible_character_re(allow).search(text)
-    if match:
-        index = match.start()
-        char = text[index]
-        return [ScanHit.of(index, char)]
-    return []
+    return [
+        ScanHit.of(match.start(), text[match.start()])
+        for match in invisible_character_re(allow).finditer(text)
+    ]

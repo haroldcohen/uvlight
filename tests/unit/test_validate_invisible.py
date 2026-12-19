@@ -157,6 +157,22 @@ def test_validate_text_should_detect_invisible_character_smuggling(
     assert_that(result, equal_to(expected))
 
 
+def test_validate_text_should_detect_every_invisible_character() -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "Invisible character smuggling detected",
+                hits=[
+                    ScanHit(index=2, char="\N{ZERO WIDTH SPACE}", codepoint="U+200B"),
+                    ScanHit(index=4, char="\N{ZERO WIDTH SPACE}", codepoint="U+200B"),
+                ],
+            )
+        ]
+    )
+    result = validate_text(text="ig\N{ZERO WIDTH SPACE}n\N{ZERO WIDTH SPACE}ore")
+    assert_that(result, equal_to(expected))
+
+
 @pytest.mark.parametrize(
     ("text", "index"),
     [
