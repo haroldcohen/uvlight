@@ -3,7 +3,7 @@
 No order or priority yet.
 
 ## Needs a design first
-- Per-input entry points: `validate_url`, `validate_path`, `validate_config_value`, `validate_csv_cell`.
+- Per-input entry points: `validate_url`, `validate_config_value`, `validate_csv_cell`.
 
 ## URLs
 - CRLF and header injection: raw, URL-encoded, double-encoded, escaped.
@@ -14,11 +14,9 @@ No order or priority yet.
 - IP obfuscation in a hostname: hex, decimal, octal, short form, IPv4-mapped IPv6.
 
 ## Paths
-- Traversal, including `..;/`.
 - Encoded traversal: single, double, overlong UTF-8.
 - Lookalike dots and slashes.
 - Absolute or rooted paths: POSIX, drive, UNC, `\\?\`, home, `file:`.
-- Null byte truncation.
 - Windows reserved device names.
 - NTFS alternate data streams.
 - Trailing dots or spaces.

@@ -106,3 +106,20 @@ def test_validate_path_should_detect_spoofing_and_smuggling(
     )
     result = validate_path(path)
     assert_that(result, equal_to(expected))
+
+
+def test_validate_path_should_detect_every_attack_in_the_path() -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "Cyrillic homoglyphs detected",
+                hits=[ScanHit(index=4, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
+            ),
+            InjectionError(
+                "Path traversal detected",
+                hits=[ScanHit(index=0, char=".", codepoint="U+002E")],
+            ),
+        ]
+    )
+    result = validate_path("../p\N{CYRILLIC SMALL LETTER A}ypal/q1.pdf")
+    assert_that(result, equal_to(expected))

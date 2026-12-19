@@ -3,6 +3,7 @@ from functools import partial
 
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
+from patdown.core.path.traversal import scan_for_path_traversal
 from patdown.core.scan_hit import ScanHit
 from patdown.core.text.smuggling.control_characters import scan_for_control_character_smuggling
 from patdown.core.text.smuggling.invisible_characters import (
@@ -29,7 +30,7 @@ __all__ = ["validate_path"]
 
 
 def validate_path(path: str) -> Either[list[InjectionError], str]:
-    """Check a path for spoofing and smuggling.
+    """Check a path for spoofing, smuggling and path traversal.
 
     Punycode decoding and the IDNA dot check are left out: they are about
     domain names, not paths.
@@ -59,6 +60,7 @@ def validate_path(path: str) -> Either[list[InjectionError], str]:
             "Invisible character smuggling detected",
         ),
         (scan_for_control_character_smuggling, "Control character smuggling detected"),
+        (scan_for_path_traversal, "Path traversal detected"),
     ]
     errors: list[InjectionError] = []
     for scan, attack in scanners:
