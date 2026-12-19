@@ -5,10 +5,10 @@ from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
-from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
-from patdown.core.smuggling.variation_selectors import AllowLegitimateVariationSelectors
-from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
-from patdown.core.spoofing.math_letters import AllowLegitimateMathLetters
+from patdown.core.text.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
+from patdown.core.text.smuggling.variation_selectors import AllowLegitimateVariationSelectors
+from patdown.core.text.spoofing.fullwidth import AllowLegitimateFullwidthLetters
+from patdown.core.text.spoofing.math_letters import AllowLegitimateMathLetters
 
 __version__ = "0.1.0"
 

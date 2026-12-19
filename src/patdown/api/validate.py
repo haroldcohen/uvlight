@@ -4,27 +4,27 @@ from functools import partial
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, only
 from patdown.core.decoded_text import DecodedText
 from patdown.core.either import Either, Left, Right
-from patdown.core.encoding_based.punycode import decode_punycode, locate_in_original_text
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
-from patdown.core.smuggling.control_characters import scan_for_control_character_smuggling
-from patdown.core.smuggling.invisible_characters import (
+from patdown.core.text.encoding_based.punycode import decode_punycode, locate_in_original_text
+from patdown.core.text.smuggling.control_characters import scan_for_control_character_smuggling
+from patdown.core.text.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
     scan_for_invisible_character_smuggling,
 )
-from patdown.core.smuggling.tag_characters import scan_for_tag_character_smuggling
-from patdown.core.smuggling.variation_selectors import (
+from patdown.core.text.smuggling.tag_characters import scan_for_tag_character_smuggling
+from patdown.core.text.smuggling.variation_selectors import (
     AllowLegitimateVariationSelectors,
     scan_for_variation_selector_smuggling,
 )
-from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
-from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
-from patdown.core.spoofing.fullwidth import (
+from patdown.core.text.spoofing.bidi_controls import scan_for_bidi_spoofing
+from patdown.core.text.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
+from patdown.core.text.spoofing.fullwidth import (
     AllowLegitimateFullwidthLetters,
     scan_for_fullwidth_homoglyphs,
 )
-from patdown.core.spoofing.idna_dots import scan_for_idna_dot_homoglyphs
-from patdown.core.spoofing.math_letters import (
+from patdown.core.text.spoofing.idna_dots import scan_for_idna_dot_homoglyphs
+from patdown.core.text.spoofing.math_letters import (
     AllowLegitimateMathLetters,
     scan_for_math_letter_homoglyphs,
 )
