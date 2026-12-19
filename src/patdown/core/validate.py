@@ -18,6 +18,10 @@ from patdown.core.smuggling.variation_selectors import (
 )
 from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
 from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
+from patdown.core.spoofing.fullwidth import (
+    AllowLegitimateFullwidthLetters,
+    scan_for_fullwidth_homoglyphs,
+)
 
 
 def validate_text(
@@ -40,6 +44,13 @@ def scan_decoded_text(
 ) -> list[InjectionError]:
     scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
+        (
+            partial(
+                scan_for_fullwidth_homoglyphs,
+                allow=only(AllowLegitimateFullwidthLetters, allow),
+            ),
+            "Fullwidth homoglyphs detected",
+        ),
         (
             partial(
                 scan_for_variation_selector_smuggling,

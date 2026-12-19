@@ -4,6 +4,7 @@ from hamcrest import assert_that, equal_to
 from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
+from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
 from patdown.core.validate import validate_text
 
 # Accepted text: validate_text returns Right.
@@ -24,7 +25,32 @@ def test_validate_text_should_accept_clean_latin_text(
     assert_that(result, equal_to(expected))
 
 
+def test_validate_text_should_accept_fullwidth_letters_if_allowed() -> None:
+    text = "\N{FULLWIDTH LATIN CAPITAL LETTER N}\N{FULLWIDTH LATIN CAPITAL LETTER H}"
+    result = validate_text(text=text, allow={AllowLegitimateFullwidthLetters.FULLWIDTH})
+    assert_that(result, equal_to(Right(value=text)))
+
+
 # Detected attacks: validate_text returns Left.
+
+
+def test_validate_text_should_detect_fullwidth_homoglyphs() -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "Fullwidth homoglyphs detected",
+                hits=[
+                    ScanHit(
+                        index=3,
+                        char="\N{FULLWIDTH LATIN SMALL LETTER O}",
+                        codepoint="U+FF4F",
+                    )
+                ],
+            )
+        ]
+    )
+    result = validate_text(text="ign\N{FULLWIDTH LATIN SMALL LETTER O}re")
+    assert_that(result, equal_to(expected))
 
 
 def test_validate_text_should_detect_every_attack_in_the_text() -> None:
