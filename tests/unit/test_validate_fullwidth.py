@@ -1,20 +1,19 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
+from patdown.core.either import Left, Right
+from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
-from patdown.core.spoofing.fullwidth import (
-    AllowLegitimateFullwidthLetters,
-    scan_for_fullwidth_homoglyphs,
-)
+from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
+from patdown.core.validate import validate_text
 
-NOTHING_ALLOWED = AllowLegitimateFullwidthLetters(0)
 FULLWIDTH_PAYPAL = (
     "\N{FULLWIDTH LATIN SMALL LETTER P}\N{FULLWIDTH LATIN SMALL LETTER A}"
     "\N{FULLWIDTH LATIN SMALL LETTER Y}\N{FULLWIDTH LATIN SMALL LETTER P}"
     "\N{FULLWIDTH LATIN SMALL LETTER A}\N{FULLWIDTH LATIN SMALL LETTER L}"
 )
 
-# Accepted text: scan_for_fullwidth_homoglyphs finds no hit.
+# Accepted text: validate_text returns Right.
 
 
 @pytest.mark.parametrize(
@@ -38,9 +37,9 @@ FULLWIDTH_PAYPAL = (
         ),
     ],
 )
-def test_scan_for_fullwidth_homoglyphs_should_accept_clean_text(text: str) -> None:
-    result = scan_for_fullwidth_homoglyphs(text, NOTHING_ALLOWED)
-    assert_that(result, equal_to([]))
+def test_validate_text_should_accept_clean_text(text: str) -> None:
+    result = validate_text(text=text)
+    assert_that(result, equal_to(Right(value=text)))
 
 
 @pytest.mark.parametrize(
@@ -62,21 +61,19 @@ def test_scan_for_fullwidth_homoglyphs_should_accept_clean_text(text: str) -> No
         ),
     ],
 )
-def test_scan_for_fullwidth_homoglyphs_should_accept_neighbours_of_fullwidth_letters(
+def test_validate_text_should_accept_neighbours_of_fullwidth_letters(
     text: str,
 ) -> None:
-    result = scan_for_fullwidth_homoglyphs(text, NOTHING_ALLOWED)
-    assert_that(result, equal_to([]))
+    result = validate_text(text=text)
+    assert_that(result, equal_to(Right(value=text)))
 
 
-def test_scan_for_fullwidth_homoglyphs_should_accept_fullwidth_letters_if_allowed() -> None:
-    result = scan_for_fullwidth_homoglyphs(
-        FULLWIDTH_PAYPAL, AllowLegitimateFullwidthLetters.FULLWIDTH
-    )
-    assert_that(result, equal_to([]))
+def test_validate_text_should_accept_fullwidth_letters_if_allowed() -> None:
+    result = validate_text(text=FULLWIDTH_PAYPAL, allow={AllowLegitimateFullwidthLetters.FULLWIDTH})
+    assert_that(result, equal_to(Right(value=FULLWIDTH_PAYPAL)))
 
 
-# Detected attacks: scan_for_fullwidth_homoglyphs returns a hit per fullwidth letter or digit.
+# Detected attacks: validate_text returns Left.
 
 
 @pytest.mark.parametrize(
@@ -94,12 +91,19 @@ def test_scan_for_fullwidth_homoglyphs_should_accept_fullwidth_letters_if_allowe
         pytest.param("\N{FULLWIDTH LATIN SMALL LETTER Z}", [0], id="FULLWIDTH SMALL Z"),
     ],
 )
-def test_scan_for_fullwidth_homoglyphs_should_detect_fullwidth_letters_and_digits(
+def test_validate_text_should_detect_fullwidth_letters_and_digits(
     text: str, indexes: list[int]
 ) -> None:
-    expected = [
-        ScanHit(index=index, char=text[index], codepoint=f"U+{ord(text[index]):04X}")
-        for index in indexes
-    ]
-    result = scan_for_fullwidth_homoglyphs(text, NOTHING_ALLOWED)
+    expected = Left(
+        value=[
+            InjectionError(
+                "Fullwidth homoglyphs detected",
+                hits=[
+                    ScanHit(index=index, char=text[index], codepoint=f"U+{ord(text[index]):04X}")
+                    for index in indexes
+                ],
+            )
+        ]
+    )
+    result = validate_text(text=text)
     assert_that(result, equal_to(expected))
