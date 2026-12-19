@@ -12,8 +12,6 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_path
         pytest.param("./q1.pdf", id="current folder"),
         pytest.param("notes..txt", id="two dots inside a name"),
         pytest.param("..hidden/q1.pdf", id="name starting with two dots"),
-        pytest.param("reports../q1.pdf", id="name ending with two dots"),
-        pytest.param("...", id="three dots"),
     ],
 )
 def test_validate_path_should_accept_names_with_dots(path: str) -> None:

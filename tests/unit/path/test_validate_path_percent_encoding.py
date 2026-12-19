@@ -11,7 +11,6 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_path
     [
         pytest.param("q1%20draft.pdf", id="encoded space"),
         pytest.param("caf%C3%A9/q1.pdf", id="encoded e with acute accent"),
-        pytest.param("%2e%2e%2e/q1.pdf", id="three encoded dots"),
     ],
 )
 def test_validate_path_should_accept_clean_percent_encoding(path: str) -> None:
@@ -56,6 +55,9 @@ def test_validate_path_should_detect_percent_encoded_path_traversal(
     ("path", "index", "attack"),
     [
         pytest.param("%2fetc/passwd", 0, "Rooted path detected", id="encoded leading slash"),
+        pytest.param(
+            "%2e%2e%2e/q1.pdf", 0, "Trailing dots or spaces detected", id="three encoded dots"
+        ),
         pytest.param(
             "q1%00.pdf", 2, "Control character smuggling detected", id="encoded null byte"
         ),
