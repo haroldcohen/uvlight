@@ -5,7 +5,7 @@ from functools import partial
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, only
 from patdown.core.decoded_text import DecodedText
 from patdown.core.either import Either, Left, Right
-from patdown.core.encoding_based.punycode import IN_A_PUNYCODE_LABEL, decode_punycode
+from patdown.core.encoding_based.punycode import decode_punycode
 from patdown.core.injection_error import InjectionError
 from patdown.core.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
@@ -39,23 +39,29 @@ def validate_text(
 
 
 def on_decoded(scan: Scan) -> Callable[[DecodedText], Either[InjectionError, DecodedText]]:
-    """Run `scan` on the decoded text; point its hits back into the caller's text."""
+    """Run `scan` on the decoded text; point its hit back into the original text."""
 
     def scan_decoded(decoded: DecodedText) -> Either[InjectionError, DecodedText]:
         result = scan(decoded.text)
-        if isinstance(result, Left):
-            return Left(in_caller_text(result.value, decoded))
-        return Right(value=decoded)
+        if isinstance(result, Right):
+            return Right(value=decoded)
+        error = result.value
+        hit = error.hits[0]
+        label = decoded.label_at(hit.index)
+        if label:
+            return Left(
+                InjectionError(
+                    f"{error.error} in a punycode label",
+                    hits=[replace(hit, index=label.original.start)],
+                )
+            )
+        return Left(
+            InjectionError(
+                error.error, hits=[replace(hit, index=decoded.original_index(hit.index))]
+            )
+        )
 
     return scan_decoded
-
-
-def in_caller_text(error: InjectionError, decoded: DecodedText) -> InjectionError:
-    in_a_label = any(decoded.label_at(hit.index) for hit in error.hits)
-    return InjectionError(
-        error.error + (IN_A_PUNYCODE_LABEL if in_a_label else ""),
-        hits=[replace(hit, index=decoded.original_index(hit.index)) for hit in error.hits],
-    )
 
 
 def scan_decoded_for_invisible_character_smuggling(

@@ -16,7 +16,6 @@ from patdown.core.scan_hit import ScanHit
 # hit names the first capital.
 PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])xn--[a-z0-9-]*", regex.IGNORECASE)
 CAPITAL_RE = regex.compile(r"[A-Z]")
-IN_A_PUNYCODE_LABEL = " in a punycode label"
 
 
 def decode_punycode(text: str) -> Either[InjectionError, DecodedText]:
