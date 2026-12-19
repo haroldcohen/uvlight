@@ -55,7 +55,7 @@ def scan_decoded_text(
     for scan, attack in scanners:
         hits = scan(decoded.text)
         if hits:
-            errors.append(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
+            errors.extend(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
     if errors:
         return Left(value=errors)
     return Right(value=decoded.original)

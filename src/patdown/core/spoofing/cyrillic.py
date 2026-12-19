@@ -6,9 +6,6 @@ MIXED_CYRILLIC_RE = regex.compile(r"(?<=\p{Latin}\w*)\p{Cyrillic}|\p{Cyrillic}(?
 
 
 def scan_for_cyrillic_homoglyphs(text: str) -> list[ScanHit]:
-    match = MIXED_CYRILLIC_RE.search(text)
-    if match:
-        index = match.start()
-        char = text[index]
-        return [ScanHit.of(index, char)]
-    return []
+    return [
+        ScanHit.of(match.start(), text[match.start()]) for match in MIXED_CYRILLIC_RE.finditer(text)
+    ]

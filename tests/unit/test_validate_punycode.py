@@ -79,7 +79,16 @@ def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label
         value=[
             InjectionError(
                 "Cyrillic homoglyphs detected in a punycode label",
-                hits=[ScanHit(index=0, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
+                hits=[
+                    ScanHit(index=0, char=char, codepoint=f"U+{ord(char):04X}")
+                    for char in (
+                        "\N{CYRILLIC SMALL LETTER A}",
+                        "\N{CYRILLIC SMALL LETTER ER}",
+                        "\N{CYRILLIC SMALL LETTER ER}",
+                        "\N{CYRILLIC SMALL LETTER PALOCHKA}",
+                        "\N{CYRILLIC SMALL LETTER IE}",
+                    )
+                ],
             )
         ]
     )
@@ -166,4 +175,21 @@ def test_validate_text_should_detect_invisible_characters_in_a_decoded_label_eve
         ]
     )
     result = validate_text(text=text, allow={allowed})
+    assert_that(result, equal_to(expected))
+
+
+def test_validate_text_should_detect_homoglyphs_in_and_out_of_a_punycode_label_apart() -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "Cyrillic homoglyphs detected",
+                hits=[ScanHit(index=1, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
+            ),
+            InjectionError(
+                "Cyrillic homoglyphs detected in a punycode label",
+                hits=[ScanHit(index=7, char="\N{CYRILLIC SMALL LETTER A}", codepoint="U+0430")],
+            ),
+        ]
+    )
+    result = validate_text(text="p\N{CYRILLIC SMALL LETTER A}ypal xn--pypal-4ve.com")
     assert_that(result, equal_to(expected))

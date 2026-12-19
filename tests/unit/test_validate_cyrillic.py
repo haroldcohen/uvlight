@@ -68,3 +68,29 @@ def test_validate_text_should_detect_cyrillic_homoglyph(
     expected = Left(value=[expected_injection_error])
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "indexes"),
+    [
+        pytest.param("\u0440\u0430ypal", [0, 1], id="Cyrillic er and a inside paypal"),
+        pytest.param("p\u0430ypal \u0430pple", [1, 7], id="a Cyrillic a in two words"),
+    ],
+)
+def test_validate_text_should_detect_every_cyrillic_homoglyph(
+    text: str,
+    indexes: list[int],
+) -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "Cyrillic homoglyphs detected",
+                hits=[
+                    ScanHit(index=index, char=text[index], codepoint=f"U+{ord(text[index]):04X}")
+                    for index in indexes
+                ],
+            )
+        ]
+    )
+    result = validate_text(text=text)
+    assert_that(result, equal_to(expected))

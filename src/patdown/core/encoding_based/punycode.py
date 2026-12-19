@@ -68,16 +68,26 @@ def decode_label(label: str, index: int) -> Either[InjectionError, str]:
     return Right(value=decoded)
 
 
-def locate_in_original_text(error: InjectionError, decoded: DecodedText) -> InjectionError:
-    """Point the hit of an error found in the decoded text back into the original text."""
-    hit = error.hits[0]
-    label = decoded.label_at(hit.index)
-    if label:
-        return InjectionError(
-            f"{error.error} in a punycode label",
-            hits=[replace(hit, index=label.original.start)],
-        )
-    return InjectionError(error.error, hits=[replace(hit, index=decoded.original_index(hit.index))])
+def locate_in_original_text(error: InjectionError, decoded: DecodedText) -> list[InjectionError]:
+    """Point the hits of an error found in the decoded text back into the original text.
+
+    Hits outside every label keep the error's name; hits inside a label are a
+    second attack, named "... in a punycode label", each at its label's start.
+    """
+    outside: list[ScanHit] = []
+    inside: list[ScanHit] = []
+    for hit in error.hits:
+        label = decoded.label_at(hit.index)
+        if label:
+            inside.append(replace(hit, index=label.original.start))
+        else:
+            outside.append(replace(hit, index=decoded.original_index(hit.index)))
+    errors: list[InjectionError] = []
+    if outside:
+        errors.append(InjectionError(error.error, hits=outside))
+    if inside:
+        errors.append(InjectionError(f"{error.error} in a punycode label", hits=inside))
+    return errors
 
 
 def punycode_spoofing(index: int, char: str) -> Left[InjectionError]:
