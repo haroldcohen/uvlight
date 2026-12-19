@@ -5,6 +5,7 @@ from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.path.dot_and_slash_homoglyphs import scan_for_dot_and_slash_homoglyphs
 from patdown.core.path.percent_encoding import decode_percent_encoding
+from patdown.core.path.reserved_device_names import scan_for_reserved_device_names
 from patdown.core.path.rooted import scan_for_rooted_path
 from patdown.core.path.traversal import scan_for_path_traversal
 from patdown.core.scan_hit import ScanHit
@@ -66,6 +67,7 @@ def validate_path(path: str) -> Either[list[InjectionError], str]:
         (scan_for_dot_and_slash_homoglyphs, "Dot and slash homoglyphs detected"),
         (scan_for_rooted_path, "Rooted path detected"),
         (scan_for_path_traversal, "Path traversal detected"),
+        (scan_for_reserved_device_names, "Reserved device name detected"),
     ]
     decoded = decode_percent_encoding(path)
     errors: list[InjectionError] = []

@@ -14,7 +14,6 @@ No order or priority yet.
 - IP obfuscation in a hostname: hex, decimal, octal, short form, IPv4-mapped IPv6.
 
 ## Paths
-- Windows reserved device names.
 - NTFS alternate data streams.
 - Trailing dots or spaces.
 - 8.3 short names.
