@@ -99,6 +99,13 @@ def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label
             id="a RIGHT-TO-LEFT OVERRIDE after xn--mnchen-3ya",
         ),
         pytest.param(
+            "Visit xn--mnchen-3ya.de \N{ZERO WIDTH SPACE}abc",
+            24,
+            "\N{ZERO WIDTH SPACE}",
+            "Invisible character smuggling detected",
+            id="a ZERO WIDTH SPACE after xn--mnchen-3ya",
+        ),
+        pytest.param(
             "xn--mnchen-3ya\N{CYRILLIC SMALL LETTER A}",
             14,
             "\N{CYRILLIC SMALL LETTER A}",
