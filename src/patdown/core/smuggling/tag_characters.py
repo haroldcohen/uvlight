@@ -15,9 +15,7 @@ SMUGGLED_TAG_CHARACTER_RE = regex.compile(
 
 
 def scan_for_tag_character_smuggling(text: str) -> list[ScanHit]:
-    match = SMUGGLED_TAG_CHARACTER_RE.search(text)
-    if match:
-        index = match.start()
-        char = text[index]
-        return [ScanHit.of(index, char)]
-    return []
+    return [
+        ScanHit.of(match.start(), text[match.start()])
+        for match in SMUGGLED_TAG_CHARACTER_RE.finditer(text)
+    ]

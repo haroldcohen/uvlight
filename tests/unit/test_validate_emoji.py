@@ -99,70 +99,59 @@ def test_validate_text_should_detect_variation_selector_smuggling(
 
 
 @pytest.mark.parametrize(
-    ("text", "expected_injection_error"),
+    ("text", "indexes"),
     [
         pytest.param(
             "hi\U000e0069\U000e0067\U000e006e",
-            InjectionError(
-                "Tag character smuggling detected",
-                hits=[ScanHit(index=2, char="\U000e0069", codepoint="U+E0069")],
-            ),
+            [2, 3, 4],
             id='"hi" hiding "ign" in tag characters',
         ),
         pytest.param(
             "x\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f",
-            InjectionError(
-                "Tag character smuggling detected",
-                hits=[ScanHit(index=1, char="\U000e0067", codepoint="U+E0067")],
-            ),
+            [1, 2, 3, 4, 5, 6],
             id="England tags, no black flag",
         ),
         pytest.param(
             "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067",
-            InjectionError(
-                "Tag character smuggling detected",
-                hits=[ScanHit(index=1, char="\U000e0067", codepoint="U+E0067")],
-            ),
+            [1, 2, 3, 4, 5],
             id="England, no cancel tag",
         ),
         pytest.param(
             "\U0001f3f4\U000e0069\U000e0067\U000e006e\U000e007f",
-            InjectionError(
-                "Tag character smuggling detected",
-                hits=[ScanHit(index=1, char="\U000e0069", codepoint="U+E0069")],
-            ),
+            [1, 2, 3, 4],
             id='well-formed flag sequence used to hide "ign" (only England, Scotland, Wales exist)',
         ),
         pytest.param(
             "\U0001f3f4\U000e0067\U000e0062\U000e0069\U000e0067\U000e006e\U000e007f",
-            InjectionError(
-                "Tag character smuggling detected",
-                hits=[ScanHit(index=1, char="\U000e0067", codepoint="U+E0067")],
-            ),
+            [1, 2, 3, 4, 5, 6],
             id='made-up flag: region "gb", subdivision "ign"',
         ),
         pytest.param(
             "\U0001f3f4\U000e0075\U000e0073\U000e0065\U000e006e\U000e0067\U000e007f",
-            InjectionError(
-                "Tag character smuggling detected",
-                hits=[ScanHit(index=1, char="\U000e0075", codepoint="U+E0075")],
-            ),
+            [1, 2, 3, 4, 5, 6],
             id='made-up flag: region "us", subdivision "eng"',
         ),
         pytest.param(
             "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f\U000e0069",
-            InjectionError(
-                "Tag character smuggling detected",
-                hits=[ScanHit(index=7, char="\U000e0069", codepoint="U+E0069")],
-            ),
+            [7],
             id='England flag followed by a hidden "i"',
         ),
     ],
 )
 def test_validate_text_should_detect_tag_character_smuggling(
     text: str,
-    expected_injection_error: InjectionError,
+    indexes: list[int],
 ) -> None:
-    expected = Left(value=[expected_injection_error])
+    expected = Left(
+        value=[
+            InjectionError(
+                "Tag character smuggling detected",
+                hits=[
+                    ScanHit(index=index, char=text[index], codepoint=f"U+{ord(text[index]):04X}")
+                    for index in indexes
+                ],
+            )
+        ]
+    )
     result = validate_text(text=text)
     assert_that(result, equal_to(expected))
