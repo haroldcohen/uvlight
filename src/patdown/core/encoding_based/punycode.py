@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import regex
 
 from patdown.core.decoded_text import DecodedLabel, DecodedText
@@ -64,6 +66,18 @@ def decode_label(label: str, index: int) -> Either[InjectionError, str]:
     if forbidden:
         return punycode_spoofing(index, forbidden.group())
     return Right(value=decoded)
+
+
+def locate_in_original_text(error: InjectionError, decoded: DecodedText) -> InjectionError:
+    """Point the hit of an error found in the decoded text back into the original text."""
+    hit = error.hits[0]
+    label = decoded.label_at(hit.index)
+    if label:
+        return InjectionError(
+            f"{error.error} in a punycode label",
+            hits=[replace(hit, index=label.original.start)],
+        )
+    return InjectionError(error.error, hits=[replace(hit, index=decoded.original_index(hit.index))])
 
 
 def punycode_spoofing(index: int, char: str) -> Left[InjectionError]:

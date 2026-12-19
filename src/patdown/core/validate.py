@@ -1,11 +1,10 @@
 from collections.abc import Callable, Collection
-from dataclasses import replace
 from functools import partial
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, only
 from patdown.core.decoded_text import DecodedText
 from patdown.core.either import Either, Left, Right
-from patdown.core.encoding_based.punycode import decode_punycode
+from patdown.core.encoding_based.punycode import decode_punycode, locate_in_original_text
 from patdown.core.injection_error import InjectionError
 from patdown.core.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
@@ -47,20 +46,6 @@ def on_decoded(scan: Scan) -> Callable[[DecodedText], Either[InjectionError, Dec
         result = scan(decoded.text)
         if isinstance(result, Right):
             return Right(value=decoded)
-        error = result.value
-        hit = error.hits[0]
-        label = decoded.label_at(hit.index)
-        if label:
-            return Left(
-                InjectionError(
-                    f"{error.error} in a punycode label",
-                    hits=[replace(hit, index=label.original.start)],
-                )
-            )
-        return Left(
-            InjectionError(
-                error.error, hits=[replace(hit, index=decoded.original_index(hit.index))]
-            )
-        )
+        return Left(locate_in_original_text(result.value, decoded))
 
     return scan_decoded
