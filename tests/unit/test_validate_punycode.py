@@ -7,6 +7,8 @@ from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
 from patdown.core.smuggling.variation_selectors import AllowLegitimateVariationSelectors
+from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
+from patdown.core.spoofing.math_letters import AllowLegitimateMathLetters
 from patdown.core.validate import validate_text
 
 # Accepted text: validate_text returns Right.
@@ -161,9 +163,23 @@ def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_
             "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}",
             id="xn--h6e5bb decodes to Mongolian spelling, in a label after another label",
         ),
+        pytest.param(
+            "xn--mi7c3a2a.invalid",
+            AllowLegitimateFullwidthLetters.FULLWIDTH,
+            0,
+            "\N{FULLWIDTH LATIN SMALL LETTER P}",
+            id="xn--mi7c3a2a decodes to pay in fullwidth letters",
+        ),
+        pytest.param(
+            "xn--gz1h3a2a.invalid",
+            AllowLegitimateMathLetters.MATH,
+            0,
+            "\N{MATHEMATICAL BOLD SMALL P}",
+            id="xn--gz1h3a2a decodes to pay in bold math letters",
+        ),
     ],
 )
-def test_validate_text_should_detect_invisible_characters_in_a_decoded_label_even_if_allowed(
+def test_validate_text_should_detect_characters_in_a_decoded_label_even_if_allowed(
     text: str, allowed: AllowLegitimateCharacters, index: int, char: str
 ) -> None:
     expected = Left(

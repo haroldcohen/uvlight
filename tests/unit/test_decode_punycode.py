@@ -165,6 +165,34 @@ def test_decode_punycode_should_detect_labels_that_decode_to_invisible_character
     assert_that(result, equal_to(expected))
 
 
+@pytest.mark.parametrize(
+    ("text", "char"),
+    [
+        pytest.param(
+            "xn--mi7c3a2a.invalid",
+            "\N{FULLWIDTH LATIN SMALL LETTER P}",
+            id="xn--mi7c3a2a decodes to pay in fullwidth letters",
+        ),
+        pytest.param(
+            "xn--gz1h3a2a.invalid",
+            "\N{MATHEMATICAL BOLD SMALL P}",
+            id="xn--gz1h3a2a decodes to pay in bold math letters",
+        ),
+    ],
+)
+def test_decode_punycode_should_detect_labels_that_decode_to_fullwidth_or_math_letters(
+    text: str, char: str
+) -> None:
+    expected = DecodedText(
+        original=text,
+        text=text,
+        labels=(),
+        broken_labels=(ScanHit(index=0, char=char, codepoint=f"U+{ord(char):04X}"),),
+    )
+    result = decode_punycode(text)
+    assert_that(result, equal_to(expected))
+
+
 def test_decode_punycode_should_detect_malformed_labels_inside_labels() -> None:
     text = "https://xn--xn--zz-.invalid"
     expected = DecodedText(

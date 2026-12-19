@@ -17,14 +17,17 @@ from patdown.core.scan_hit import ScanHit
 # browsers and DNS ignore case, but IDNA lowercases a domain before encoding it,
 # so capitals mean someone wrote the label by hand to slip past a filter. Its
 # hit names the first capital. So is a label that decodes to an invisible
-# character: IDNA (RFC 5892) forbids default ignorable characters in a label,
-# except the two joiners it allows in context, which the invisible character
-# scanner checks. Its hit names the first such character. This keeps every
-# character the caller's allow flags can let through out of decoded labels.
+# character, a fullwidth form or a font variant such as a math letter: IDNA
+# (RFC 5892) forbids default ignorable characters in a label, except the two
+# joiners it allows in context, which the invisible character scanner checks,
+# and every character NFKC changes. Its hit names the first such character.
+# This keeps every character the caller's allow flags can let through out of
+# decoded labels.
 PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])xn--[a-z0-9-]*", regex.IGNORECASE)
 CAPITAL_RE = regex.compile(r"[A-Z]")
 FORBIDDEN_IN_A_LABEL_RE = regex.compile(
-    r"[\p{Default_Ignorable_Code_Point}--[\N{ZERO WIDTH NON-JOINER}\N{ZERO WIDTH JOINER}]]",
+    r"[[\p{Default_Ignorable_Code_Point}--[\N{ZERO WIDTH NON-JOINER}\N{ZERO WIDTH JOINER}]]"
+    r"\p{Decomposition_Type=Wide}\p{Decomposition_Type=Font}]",
     regex.V1,
 )
 
