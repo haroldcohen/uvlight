@@ -29,6 +29,8 @@ from patdown.core.spoofing.math_letters import (
     scan_for_math_letter_homoglyphs,
 )
 
+__all__ = ["validate_text"]
+
 
 def validate_text(
     text: str, allow: Collection[AllowLegitimateCharacters] = frozenset()
@@ -39,13 +41,13 @@ def validate_text(
         errors.append(
             InjectionError("Malformed punycode detected", hits=list(decoded.broken_labels))
         )
-    errors.extend(scan_decoded_text(decoded, allow))
+    errors.extend(_scan_decoded_text(decoded, allow))
     if errors:
         return Left(value=errors)
     return Right(value=text)
 
 
-def scan_decoded_text(
+def _scan_decoded_text(
     decoded: DecodedText, allow: Collection[AllowLegitimateCharacters]
 ) -> list[InjectionError]:
     scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
