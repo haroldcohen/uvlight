@@ -12,12 +12,19 @@ from patdown.core.validate import validate_text
 @pytest.mark.parametrize(
     "text",
     [
-        pytest.param("\u0456", id="lone Cyrillic i: whole-script confusable, accepted for now"),
         pytest.param(
-            "\u0436\u0438\u0437\u043d\u044c", id='all-Cyrillic word "life", no Latin lookalikes'
+            "\N{CYRILLIC SMALL LETTER BYELORUSSIAN-UKRAINIAN I}",
+            id="lone Cyrillic i: whole-script confusable, accepted for now",
         ),
         pytest.param(
-            "\u0436\u0438\u0437\u043d\u044c world", id="Cyrillic word next to a Latin word"
+            "\N{CYRILLIC SMALL LETTER ZHE}\N{CYRILLIC SMALL LETTER I}\N{CYRILLIC SMALL LETTER ZE}"
+            "\N{CYRILLIC SMALL LETTER EN}\N{CYRILLIC SMALL LETTER SOFT SIGN}",
+            id='all-Cyrillic word "life", no Latin lookalikes',
+        ),
+        pytest.param(
+            "\N{CYRILLIC SMALL LETTER ZHE}\N{CYRILLIC SMALL LETTER I}\N{CYRILLIC SMALL LETTER ZE}"
+            "\N{CYRILLIC SMALL LETTER EN}\N{CYRILLIC SMALL LETTER SOFT SIGN} world",
+            id="Cyrillic word next to a Latin word",
         ),
     ],
 )
@@ -64,10 +71,16 @@ def test_validate_text_should_accept_clean_cyrillic_text(
             id="Cyrillic a inside a domain name",
         ),
         pytest.param(
-            "pa\u1d2b",
+            "pa\N{CYRILLIC LETTER SMALL CAPITAL EL}",
             InjectionError(
                 "Cyrillic homoglyphs detected",
-                hits=[ScanHit(index=2, char="\u1d2b", codepoint=f"U+{ord('\u1d2b'):04X}")],
+                hits=[
+                    ScanHit(
+                        index=2,
+                        char="\N{CYRILLIC LETTER SMALL CAPITAL EL}",
+                        codepoint=f"U+{ord('\N{CYRILLIC LETTER SMALL CAPITAL EL}'):04X}",
+                    )
+                ],
             ),
             id="Cyrillic small capital el after Latin letters",
         ),
@@ -86,7 +99,9 @@ def test_validate_text_should_detect_cyrillic_homoglyph(
     ("text", "indexes"),
     [
         pytest.param(
-            "\u0440\N{CYRILLIC SMALL LETTER A}ypal", [0, 1], id="Cyrillic er and a inside paypal"
+            "\N{CYRILLIC SMALL LETTER ER}\N{CYRILLIC SMALL LETTER A}ypal",
+            [0, 1],
+            id="Cyrillic er and a inside paypal",
         ),
         pytest.param(
             "p\N{CYRILLIC SMALL LETTER A}ypal \N{CYRILLIC SMALL LETTER A}pple",
