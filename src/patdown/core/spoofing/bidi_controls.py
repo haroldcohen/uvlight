@@ -1,7 +1,5 @@
 import regex
 
-from patdown.core.either import Either, Left, Right
-from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 
 # Bidi controls change the order text is displayed in, not the order it is
@@ -13,15 +11,10 @@ from patdown.core.scan_hit import ScanHit
 BIDI_CONTROL_RE = regex.compile(r"[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]")
 
 
-def scan_for_bidi_spoofing(text: str) -> Either[InjectionError, str]:
+def scan_for_bidi_spoofing(text: str) -> list[ScanHit]:
     match = BIDI_CONTROL_RE.search(text)
     if match:
         index = match.start()
         char = text[index]
-        return Left(
-            InjectionError(
-                "Bidi spoofing detected",
-                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-            )
-        )
-    return Right(value=text)
+        return [ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")]
+    return []

@@ -29,19 +29,16 @@ def scan_decoded_text(
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
         (scan_for_variation_selector_smuggling, "Variation selector smuggling detected"),
         (scan_for_tag_character_smuggling, "Tag character smuggling detected"),
+        (scan_for_bidi_spoofing, "Bidi spoofing detected"),
     ]
     for scan, attack in scanners:
         hits = scan(decoded.text)
         if hits:
             return Left(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
-    result = (
-        Right(value=decoded.text)
-        .bind(scan_for_bidi_spoofing)
-        .bind(
-            partial(
-                scan_for_invisible_character_smuggling,
-                allow=only(AllowLegitimateInvisibleCharacters, allow),
-            )
+    result = Right(value=decoded.text).bind(
+        partial(
+            scan_for_invisible_character_smuggling,
+            allow=only(AllowLegitimateInvisibleCharacters, allow),
         )
     )
     if isinstance(result, Right):
