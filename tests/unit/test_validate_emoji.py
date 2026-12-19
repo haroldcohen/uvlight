@@ -75,6 +75,18 @@ def test_validate_text_should_accept_legitimate_emoji(
             ),
             id="ideographic variation selector after a Latin letter",
         ),
+        pytest.param(
+            "a\N{VARIATION SELECTOR-1}\N{VARIATION SELECTOR-2} "
+            "b\N{VARIATION SELECTOR-1}\N{VARIATION SELECTOR-2}",
+            InjectionError(
+                "Variation selector smuggling detected",
+                hits=[
+                    ScanHit(index=1, char="\N{VARIATION SELECTOR-1}", codepoint="U+FE00"),
+                    ScanHit(index=5, char="\N{VARIATION SELECTOR-1}", codepoint="U+FE00"),
+                ],
+            ),
+            id="two runs of variation selectors in one text",
+        ),
     ],
 )
 def test_validate_text_should_detect_variation_selector_smuggling(

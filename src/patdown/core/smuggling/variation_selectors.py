@@ -36,9 +36,7 @@ def variation_selector_re(allow: AllowLegitimateVariationSelectors) -> regex.Pat
 def scan_for_variation_selector_smuggling(
     text: str, allow: AllowLegitimateVariationSelectors
 ) -> list[ScanHit]:
-    match = variation_selector_re(allow).search(text)
-    if match:
-        index = match.start()
-        char = text[index]
-        return [ScanHit.of(index, char)]
-    return []
+    return [
+        ScanHit.of(match.start(), text[match.start()])
+        for match in variation_selector_re(allow).finditer(text)
+    ]
