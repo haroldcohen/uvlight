@@ -50,6 +50,21 @@ def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) 
             (DecodedLabel(original=range(18), decoded=range(6)),),
             id="xn--xn--pypal-4ve- decodes to the label xn--pypal-4ve, decoded too",
         ),
+        pytest.param(
+            "xn--mgbn2ecje63gr19l",
+            "\N{ARABIC LETTER MEEM}\N{ARABIC LETTER FARSI YEH}\N{ZERO WIDTH NON-JOINER}"
+            "\N{ARABIC LETTER KHAH}\N{ARABIC LETTER WAW}\N{ARABIC LETTER ALEF}"
+            "\N{ARABIC LETTER HEH}\N{ARABIC LETTER MEEM}",
+            (DecodedLabel(original=range(20), decoded=range(8)),),
+            id="xn--mgbn2ecje63gr19l decodes to Persian with a ZERO WIDTH NON-JOINER",
+        ),
+        pytest.param(
+            "xn--11b2ezcw70k",
+            "\N{DEVANAGARI LETTER KA}\N{DEVANAGARI SIGN VIRAMA}\N{ZERO WIDTH JOINER}"
+            "\N{DEVANAGARI LETTER SSA}",
+            (DecodedLabel(original=range(15), decoded=range(4)),),
+            id="xn--11b2ezcw70k decodes to Devanagari with a ZERO WIDTH JOINER",
+        ),
     ],
 )
 def test_decode_punycode_should_accept_labels_decoded_where_they_are(
@@ -94,6 +109,48 @@ def test_decode_punycode_should_detect_labels_that_do_not_decode(text: str, inde
     ],
 )
 def test_decode_punycode_should_detect_labels_that_are_not_lowercase(
+    text: str, index: int, char: str
+) -> None:
+    expected = Left(
+        value=InjectionError(
+            "Punycode spoofing detected",
+            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+        )
+    )
+    result = decode_punycode(text)
+    assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "index", "char"),
+    [
+        pytest.param(
+            "xn--paypal-hk68a.com",
+            0,
+            "\N{ZERO WIDTH NO-BREAK SPACE}",
+            id="xn--paypal-hk68a decodes to paypal after a BOM",
+        ),
+        pytest.param(
+            "https://xn--paypal-df0c.com",
+            8,
+            "\N{ZERO WIDTH SPACE}",
+            id="xn--paypal-df0c decodes to paypal with a ZERO WIDTH SPACE inside",
+        ),
+        pytest.param(
+            "https://xn--abcd-wd7a.com",
+            8,
+            "\N{RIGHT-TO-LEFT OVERRIDE}",
+            id="xn--abcd-wd7a decodes to abcd with a RIGHT-TO-LEFT OVERRIDE inside",
+        ),
+        pytest.param(
+            "xn--h6e5bb",
+            0,
+            "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}",
+            id="xn--h6e5bb decodes to Mongolian with a free variation selector",
+        ),
+    ],
+)
+def test_decode_punycode_should_detect_labels_that_decode_to_invisible_characters(
     text: str, index: int, char: str
 ) -> None:
     expected = Left(

@@ -13,9 +13,17 @@ from patdown.core.scan_hit import ScanHit
 # hit names the label's first character. So is a label with a capital letter:
 # browsers and DNS ignore case, but IDNA lowercases a domain before encoding it,
 # so capitals mean someone wrote the label by hand to slip past a filter. Its
-# hit names the first capital.
+# hit names the first capital. So is a label that decodes to an invisible
+# character: IDNA (RFC 5892) forbids default ignorable characters in a label,
+# except the two joiners it allows in context, which the invisible character
+# scanner checks. Its hit names the first such character. This keeps every
+# character the caller's allow flags can let through out of decoded labels.
 PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])xn--[a-z0-9-]*", regex.IGNORECASE)
 CAPITAL_RE = regex.compile(r"[A-Z]")
+FORBIDDEN_IN_A_LABEL_RE = regex.compile(
+    r"[\p{Default_Ignorable_Code_Point}--[\N{ZERO WIDTH NON-JOINER}\N{ZERO WIDTH JOINER}]]",
+    regex.V1,
+)
 
 
 def decode_punycode(text: str) -> Either[InjectionError, DecodedText]:
@@ -49,9 +57,13 @@ def decode_label(label: str, index: int) -> Either[InjectionError, str]:
     if capital:
         return punycode_spoofing(index, capital.group())
     try:
-        return Right(value=label[4:].encode().decode("punycode"))
+        decoded = label[4:].encode().decode("punycode")
     except UnicodeError:
         return punycode_spoofing(index, label[0])
+    forbidden = FORBIDDEN_IN_A_LABEL_RE.search(decoded)
+    if forbidden:
+        return punycode_spoofing(index, forbidden.group())
+    return Right(value=decoded)
 
 
 def punycode_spoofing(index: int, char: str) -> Left[InjectionError]:
