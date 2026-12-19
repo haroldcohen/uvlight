@@ -11,6 +11,7 @@
 - Never mix accept and detect cases in one test.
 - Write every case as `pytest.param(..., id="...")` with an ASCII id.
 - Write non-ASCII characters as `\N{NAME}`.
+- Write unassigned code points as `\U` escapes.
 - End test URLs and domains in `.invalid`.
 - Test each unit in its own file.
 - Keep `validate_text` tests for combined scenarios.
