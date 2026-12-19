@@ -13,9 +13,6 @@ No order or priority yet.
 - Overlong UTF-8.
 - IP obfuscation in a hostname: hex, decimal, octal, short form, IPv4-mapped IPv6.
 
-## Paths
-- 8.3 short names.
-
 ## Config files
 - XXE and entity expansion.
 - Log4Shell lookups, including obfuscated ones.
