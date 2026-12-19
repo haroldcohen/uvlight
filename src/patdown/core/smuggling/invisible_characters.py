@@ -4,8 +4,6 @@ from functools import cache
 import regex
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
-from patdown.core.either import Either, Left, Right
-from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 
 # Invisible characters are Unicode's default ignorable code points: they
@@ -64,15 +62,10 @@ def invisible_character_re(allow: AllowLegitimateInvisibleCharacters) -> regex.P
 
 def scan_for_invisible_character_smuggling(
     text: str, allow: AllowLegitimateInvisibleCharacters
-) -> Either[InjectionError, str]:
+) -> list[ScanHit]:
     match = invisible_character_re(allow).search(text)
     if match:
         index = match.start()
         char = text[index]
-        return Left(
-            InjectionError(
-                "Invisible character smuggling detected",
-                hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
-            )
-        )
-    return Right(value=text)
+        return [ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")]
+    return []

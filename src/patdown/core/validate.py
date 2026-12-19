@@ -1,4 +1,4 @@
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from functools import partial
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, only
@@ -6,6 +6,7 @@ from patdown.core.decoded_text import DecodedText
 from patdown.core.either import Either, Left, Right
 from patdown.core.encoding_based.punycode import decode_punycode, locate_in_original_text
 from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
 from patdown.core.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
     scan_for_invisible_character_smuggling,
@@ -25,22 +26,21 @@ def validate_text(
 def scan_decoded_text(
     decoded: DecodedText, allow: Collection[AllowLegitimateCharacters]
 ) -> Either[InjectionError, str]:
-    scanners = [
+    scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
         (scan_for_variation_selector_smuggling, "Variation selector smuggling detected"),
         (scan_for_tag_character_smuggling, "Tag character smuggling detected"),
         (scan_for_bidi_spoofing, "Bidi spoofing detected"),
+        (
+            partial(
+                scan_for_invisible_character_smuggling,
+                allow=only(AllowLegitimateInvisibleCharacters, allow),
+            ),
+            "Invisible character smuggling detected",
+        ),
     ]
     for scan, attack in scanners:
         hits = scan(decoded.text)
         if hits:
             return Left(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
-    result = Right(value=decoded.text).bind(
-        partial(
-            scan_for_invisible_character_smuggling,
-            allow=only(AllowLegitimateInvisibleCharacters, allow),
-        )
-    )
-    if isinstance(result, Right):
-        return Right(value=decoded.original)
-    return Left(locate_in_original_text(result.value, decoded))
+    return Right(value=decoded.original)
