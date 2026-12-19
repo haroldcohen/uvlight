@@ -11,7 +11,7 @@ from patdown.core.scan_hit import ScanHit
 @pytest.mark.parametrize(
     "text",
     [
-        pytest.param("Visit example.com", id="no xn-- at all"),
+        pytest.param("Visit example.invalid", id="no xn-- at all"),
         pytest.param("fooxn--pypal-4ve", id="xn-- inside a word does not start a label"),
         pytest.param("fooXN--PYPAL-4VE", id="XN-- inside a word does not start a label"),
         pytest.param("foo-xn--pypal-4ve", id="xn-- after a hyphen does not start a label"),
@@ -28,14 +28,15 @@ def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) 
     ("text", "decoded", "labels"),
     [
         pytest.param(
-            "Visit xn--mnchen-3ya.de today",
-            "Visit m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen.de today",
+            "Visit xn--mnchen-3ya.invalid today",
+            "Visit m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen.invalid today",
             (DecodedLabel(original=range(6, 20), decoded=range(6, 13)),),
             id="xn--mnchen-3ya decodes to muenchen",
         ),
         pytest.param(
-            "xn--mnchen-3ya.xn--pypal-4ve.com",
-            "m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen.p\N{CYRILLIC SMALL LETTER A}ypal.com",
+            "xn--mnchen-3ya.xn--pypal-4ve.invalid",
+            "m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen."
+            "p\N{CYRILLIC SMALL LETTER A}ypal.invalid",
             (
                 DecodedLabel(original=range(14), decoded=range(7)),
                 DecodedLabel(original=range(15, 28), decoded=range(8, 14)),
@@ -43,8 +44,8 @@ def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) 
             id="a second label after one that decodes shorter",
         ),
         pytest.param(
-            "xn--xn--pypal-4ve-.com",
-            "p\N{CYRILLIC SMALL LETTER A}ypal.com",
+            "xn--xn--pypal-4ve-.invalid",
+            "p\N{CYRILLIC SMALL LETTER A}ypal.invalid",
             (DecodedLabel(original=range(18), decoded=range(6)),),
             id="xn--xn--pypal-4ve- decodes to the label xn--pypal-4ve, decoded too",
         ),
@@ -80,9 +81,9 @@ def test_decode_punycode_should_accept_labels_decoded_where_they_are(
 @pytest.mark.parametrize(
     ("text", "index"),
     [
-        pytest.param("xn--zz.com", 0, id="xn--zz ends in the middle of a code point"),
+        pytest.param("xn--zz.invalid", 0, id="xn--zz ends in the middle of a code point"),
         pytest.param(
-            "https://xn--99999a.com", 8, id="xn--99999a encodes a code point beyond Unicode"
+            "https://xn--99999a.invalid", 8, id="xn--99999a encodes a code point beyond Unicode"
         ),
     ],
 )
@@ -101,10 +102,12 @@ def test_decode_punycode_should_detect_labels_that_do_not_decode(text: str, inde
     ("text", "index", "char"),
     [
         pytest.param(
-            "Visit XN--MNCHEN-3YA.DE", 6, "X", id="XN--MNCHEN-3YA, a real domain in capitals"
+            "Visit XN--MNCHEN-3YA.INVALID", 6, "X", id="XN--MNCHEN-3YA, a real domain in capitals"
         ),
-        pytest.param("xn--mnchen-3yA.de", 0, "A", id="xn--mnchen-3yA, a capital after the prefix"),
-        pytest.param("https://xN--pypal-4ve.com", 8, "N", id="xN--pypal-4ve, one capital"),
+        pytest.param(
+            "xn--mnchen-3yA.invalid", 0, "A", id="xn--mnchen-3yA, a capital after the prefix"
+        ),
+        pytest.param("https://xN--pypal-4ve.invalid", 8, "N", id="xN--pypal-4ve, one capital"),
     ],
 )
 def test_decode_punycode_should_detect_labels_that_are_not_lowercase(
@@ -124,19 +127,19 @@ def test_decode_punycode_should_detect_labels_that_are_not_lowercase(
     ("text", "index", "char"),
     [
         pytest.param(
-            "xn--paypal-hk68a.com",
+            "xn--paypal-hk68a.invalid",
             0,
             "\N{ZERO WIDTH NO-BREAK SPACE}",
             id="xn--paypal-hk68a decodes to paypal after a BOM",
         ),
         pytest.param(
-            "https://xn--paypal-df0c.com",
+            "https://xn--paypal-df0c.invalid",
             8,
             "\N{ZERO WIDTH SPACE}",
             id="xn--paypal-df0c decodes to paypal with a ZERO WIDTH SPACE inside",
         ),
         pytest.param(
-            "https://xn--abcd-wd7a.com",
+            "https://xn--abcd-wd7a.invalid",
             8,
             "\N{RIGHT-TO-LEFT OVERRIDE}",
             id="xn--abcd-wd7a decodes to abcd with a RIGHT-TO-LEFT OVERRIDE inside",
@@ -163,7 +166,7 @@ def test_decode_punycode_should_detect_labels_that_decode_to_invisible_character
 
 
 def test_decode_punycode_should_detect_malformed_labels_inside_labels() -> None:
-    text = "https://xn--xn--zz-.com"
+    text = "https://xn--xn--zz-.invalid"
     expected = DecodedText(
         original=text,
         text=text,
@@ -178,8 +181,8 @@ def test_decode_punycode_should_detect_malformed_labels_inside_labels() -> None:
     ("text", "decoded", "labels", "broken_labels"),
     [
         pytest.param(
-            "xn--zz.xn--mnchen-3ya.de",
-            "xn--zz.m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen.de",
+            "xn--zz.xn--mnchen-3ya.invalid",
+            "xn--zz.m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen.invalid",
             (DecodedLabel(original=range(7, 21), decoded=range(7, 14)),),
             (ScanHit(index=0, char="x", codepoint="U+0078"),),
             id="a broken label before a good one",

@@ -15,9 +15,9 @@ from patdown.core.validate import validate_text
 @pytest.mark.parametrize(
     "text",
     [
-        pytest.param("Visit xn--mnchen-3ya.de today", id="xn--mnchen-3ya decodes to muenchen"),
+        pytest.param("Visit xn--mnchen-3ya.invalid today", id="xn--mnchen-3ya decodes to muenchen"),
         pytest.param(
-            "https://xn--80ak6aa92e.com",
+            "https://xn--80ak6aa92e.invalid",
             id="xn--80ak6aa92e decodes to all-Cyrillic text: whole-script confusables out of scope",
         ),
     ],
@@ -37,21 +37,21 @@ def test_validate_text_should_accept_clean_punycode_labels(
     ("text", "index", "char", "error"),
     [
         pytest.param(
-            "https://xn--pypal-4ve.com",
+            "https://xn--pypal-4ve.invalid",
             8,
             "\N{CYRILLIC SMALL LETTER A}",
             "Cyrillic homoglyphs detected in a punycode label",
             id="xn--pypal-4ve decodes to paypal with a Cyrillic a",
         ),
         pytest.param(
-            "https://xn--mnchen-3ya.xn--pypal-4ve.com",
+            "https://xn--mnchen-3ya.xn--pypal-4ve.invalid",
             23,
             "\N{CYRILLIC SMALL LETTER A}",
             "Cyrillic homoglyphs detected in a punycode label",
             id="a spoofed label after a clean one",
         ),
         pytest.param(
-            "https://xn--xn--pypal-4ve-.com",
+            "https://xn--xn--pypal-4ve-.invalid",
             8,
             "\N{CYRILLIC SMALL LETTER A}",
             "Cyrillic homoglyphs detected in a punycode label",
@@ -100,22 +100,22 @@ def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label
     ("text", "index", "char", "error"),
     [
         pytest.param(
-            "\N{RIGHT-TO-LEFT OVERRIDE}abc xn--mnchen-3ya.de",
+            "\N{RIGHT-TO-LEFT OVERRIDE}abc xn--mnchen-3ya.invalid",
             0,
             "\N{RIGHT-TO-LEFT OVERRIDE}",
             "Bidi spoofing detected",
             id="a RIGHT-TO-LEFT OVERRIDE before xn--mnchen-3ya",
         ),
         pytest.param(
-            "Visit xn--mnchen-3ya.de \N{RIGHT-TO-LEFT OVERRIDE}abc",
-            24,
+            "Visit xn--mnchen-3ya.invalid \N{RIGHT-TO-LEFT OVERRIDE}abc",
+            29,
             "\N{RIGHT-TO-LEFT OVERRIDE}",
             "Bidi spoofing detected",
             id="a RIGHT-TO-LEFT OVERRIDE after xn--mnchen-3ya",
         ),
         pytest.param(
-            "Visit xn--mnchen-3ya.de \N{ZERO WIDTH SPACE}abc",
-            24,
+            "Visit xn--mnchen-3ya.invalid \N{ZERO WIDTH SPACE}abc",
+            29,
             "\N{ZERO WIDTH SPACE}",
             "Invisible character smuggling detected",
             id="a ZERO WIDTH SPACE after xn--mnchen-3ya",
@@ -148,16 +148,16 @@ def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_
     ("text", "allowed", "index", "char"),
     [
         pytest.param(
-            "xn--paypal-hk68a.com",
+            "xn--paypal-hk68a.invalid",
             AllowLegitimateInvisibleCharacters.LEADING_BOM,
             0,
             "\N{ZERO WIDTH NO-BREAK SPACE}",
             id="xn--paypal-hk68a decodes to paypal after a leading BOM",
         ),
         pytest.param(
-            "Visit xn--mnchen-3ya.de, then xn--h6e5bb",
+            "Visit xn--mnchen-3ya.invalid, then xn--h6e5bb",
             AllowLegitimateVariationSelectors.MONGOLIAN,
-            30,
+            35,
             "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}",
             id="xn--h6e5bb decodes to Mongolian spelling, in a label after another label",
         ),
@@ -191,7 +191,7 @@ def test_validate_text_should_detect_homoglyphs_in_and_out_of_a_punycode_label_a
             ),
         ]
     )
-    result = validate_text(text="p\N{CYRILLIC SMALL LETTER A}ypal xn--pypal-4ve.com")
+    result = validate_text(text="p\N{CYRILLIC SMALL LETTER A}ypal xn--pypal-4ve.invalid")
     assert_that(result, equal_to(expected))
 
 

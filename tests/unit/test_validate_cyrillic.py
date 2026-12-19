@@ -44,7 +44,7 @@ def test_validate_text_should_accept_clean_cyrillic_text(
             id="Cyrillic a inside paypal",
         ),
         pytest.param(
-            "p\u0430ypal.com",
+            "p\u0430ypal.invalid",
             InjectionError(
                 "Cyrillic homoglyphs detected",
                 hits=[ScanHit(index=1, char="\u0430", codepoint=f"U+{ord('\u0430'):04X}")],
