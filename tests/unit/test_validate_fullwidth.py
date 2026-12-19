@@ -1,11 +1,8 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import validate_text
+from patdown import AllowLegitimateFullwidthLetters, InjectionError, ScanHit, validate_text
 from patdown.core.either import Left, Right
-from patdown.core.injection_error import InjectionError
-from patdown.core.scan_hit import ScanHit
-from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
 
 FULLWIDTH_PAYPAL = (
     "\N{FULLWIDTH LATIN SMALL LETTER P}\N{FULLWIDTH LATIN SMALL LETTER A}"

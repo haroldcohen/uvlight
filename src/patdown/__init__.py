@@ -1,7 +1,24 @@
 """patdown: fast detection of Unicode and text spoofing."""
 
 from patdown.api.validate import validate_text
+from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
+from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
+from patdown.core.smuggling.variation_selectors import AllowLegitimateVariationSelectors
+from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
+from patdown.core.spoofing.math_letters import AllowLegitimateMathLetters
 
 __version__ = "0.1.0"
 
-__all__ = ["__version__", "validate_text"]
+__all__ = [
+    "AllowLegitimateCharacters",
+    "AllowLegitimateFullwidthLetters",
+    "AllowLegitimateInvisibleCharacters",
+    "AllowLegitimateMathLetters",
+    "AllowLegitimateVariationSelectors",
+    "InjectionError",
+    "ScanHit",
+    "__version__",
+    "validate_text",
+]

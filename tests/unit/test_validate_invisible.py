@@ -1,11 +1,8 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import validate_text
+from patdown import AllowLegitimateInvisibleCharacters, InjectionError, ScanHit, validate_text
 from patdown.core.either import Left, Right
-from patdown.core.injection_error import InjectionError
-from patdown.core.scan_hit import ScanHit
-from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
 
 BOM = "\N{ZERO WIDTH NO-BREAK SPACE}"
 ZWJ = "\N{ZERO WIDTH JOINER}"

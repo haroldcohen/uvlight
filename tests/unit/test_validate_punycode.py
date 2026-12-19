@@ -1,15 +1,17 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import validate_text
-from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown import (
+    AllowLegitimateCharacters,
+    AllowLegitimateFullwidthLetters,
+    AllowLegitimateInvisibleCharacters,
+    AllowLegitimateMathLetters,
+    AllowLegitimateVariationSelectors,
+    InjectionError,
+    ScanHit,
+    validate_text,
+)
 from patdown.core.either import Left, Right
-from patdown.core.injection_error import InjectionError
-from patdown.core.scan_hit import ScanHit
-from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
-from patdown.core.smuggling.variation_selectors import AllowLegitimateVariationSelectors
-from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
-from patdown.core.spoofing.math_letters import AllowLegitimateMathLetters
 
 # Accepted text: validate_text returns Right.
 
