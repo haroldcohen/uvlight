@@ -31,11 +31,19 @@ def test_validate_text_should_accept_right_to_left_text(
 @pytest.mark.parametrize(
     "neighbour",
     [
-        pytest.param("\u061b", id="ARABIC SEMICOLON, just below ARABIC LETTER MARK"),
-        pytest.param("\u061d", id="ARABIC END OF TEXT MARK, just above ARABIC LETTER MARK"),
-        pytest.param("\u2010", id="HYPHEN, just above RIGHT-TO-LEFT MARK"),
-        pytest.param("\u2029", id="PARAGRAPH SEPARATOR, just below LEFT-TO-RIGHT EMBEDDING"),
-        pytest.param("\u202f", id="NARROW NO-BREAK SPACE, just above RIGHT-TO-LEFT OVERRIDE"),
+        pytest.param("\N{ARABIC SEMICOLON}", id="ARABIC SEMICOLON, just below ARABIC LETTER MARK"),
+        pytest.param(
+            "\N{ARABIC END OF TEXT MARK}",
+            id="ARABIC END OF TEXT MARK, just above ARABIC LETTER MARK",
+        ),
+        pytest.param("\N{HYPHEN}", id="HYPHEN, just above RIGHT-TO-LEFT MARK"),
+        pytest.param(
+            "\N{PARAGRAPH SEPARATOR}", id="PARAGRAPH SEPARATOR, just below LEFT-TO-RIGHT EMBEDDING"
+        ),
+        pytest.param(
+            "\N{NARROW NO-BREAK SPACE}",
+            id="NARROW NO-BREAK SPACE, just above RIGHT-TO-LEFT OVERRIDE",
+        ),
     ],
 )
 def test_validate_text_should_accept_neighbours_of_bidi_controls(
@@ -53,18 +61,18 @@ def test_validate_text_should_accept_neighbours_of_bidi_controls(
 @pytest.mark.parametrize(
     "control",
     [
-        pytest.param("\u061c", id="ARABIC LETTER MARK"),
-        pytest.param("\u200e", id="LEFT-TO-RIGHT MARK"),
-        pytest.param("\u200f", id="RIGHT-TO-LEFT MARK"),
-        pytest.param("\u202a", id="LEFT-TO-RIGHT EMBEDDING"),
-        pytest.param("\u202b", id="RIGHT-TO-LEFT EMBEDDING"),
-        pytest.param("\u202c", id="POP DIRECTIONAL FORMATTING"),
-        pytest.param("\u202d", id="LEFT-TO-RIGHT OVERRIDE"),
-        pytest.param("\u202e", id="RIGHT-TO-LEFT OVERRIDE"),
-        pytest.param("\u2066", id="LEFT-TO-RIGHT ISOLATE"),
-        pytest.param("\u2067", id="RIGHT-TO-LEFT ISOLATE"),
-        pytest.param("\u2068", id="FIRST STRONG ISOLATE"),
-        pytest.param("\u2069", id="POP DIRECTIONAL ISOLATE"),
+        pytest.param("\N{ARABIC LETTER MARK}", id="ARABIC LETTER MARK"),
+        pytest.param("\N{LEFT-TO-RIGHT MARK}", id="LEFT-TO-RIGHT MARK"),
+        pytest.param("\N{RIGHT-TO-LEFT MARK}", id="RIGHT-TO-LEFT MARK"),
+        pytest.param("\N{LEFT-TO-RIGHT EMBEDDING}", id="LEFT-TO-RIGHT EMBEDDING"),
+        pytest.param("\N{RIGHT-TO-LEFT EMBEDDING}", id="RIGHT-TO-LEFT EMBEDDING"),
+        pytest.param("\N{POP DIRECTIONAL FORMATTING}", id="POP DIRECTIONAL FORMATTING"),
+        pytest.param("\N{LEFT-TO-RIGHT OVERRIDE}", id="LEFT-TO-RIGHT OVERRIDE"),
+        pytest.param("\N{RIGHT-TO-LEFT OVERRIDE}", id="RIGHT-TO-LEFT OVERRIDE"),
+        pytest.param("\N{LEFT-TO-RIGHT ISOLATE}", id="LEFT-TO-RIGHT ISOLATE"),
+        pytest.param("\N{RIGHT-TO-LEFT ISOLATE}", id="RIGHT-TO-LEFT ISOLATE"),
+        pytest.param("\N{FIRST STRONG ISOLATE}", id="FIRST STRONG ISOLATE"),
+        pytest.param("\N{POP DIRECTIONAL ISOLATE}", id="POP DIRECTIONAL ISOLATE"),
     ],
 )
 def test_validate_text_should_detect_every_bidi_control(
@@ -114,29 +122,29 @@ def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_cont
     ("text", "expected_injection_error"),
     [
         pytest.param(
-            "admin\u202enimda",
+            "admin\N{RIGHT-TO-LEFT OVERRIDE}nimda",
             InjectionError(
                 "Bidi spoofing detected",
-                hits=[ScanHit(index=5, char="\u202e", codepoint="U+202E")],
+                hits=[ScanHit(index=5, char="\N{RIGHT-TO-LEFT OVERRIDE}", codepoint="U+202E")],
             ),
             id='right-to-left override: displays "adminadmin"',
         ),
         pytest.param(
-            "transfer\u200f 100 200 300\u200f to Bob",
+            "transfer\N{RIGHT-TO-LEFT MARK} 100 200 300\N{RIGHT-TO-LEFT MARK} to Bob",
             InjectionError(
                 "Bidi spoofing detected",
                 hits=[
-                    ScanHit(index=8, char="\u200f", codepoint="U+200F"),
-                    ScanHit(index=21, char="\u200f", codepoint="U+200F"),
+                    ScanHit(index=8, char="\N{RIGHT-TO-LEFT MARK}", codepoint="U+200F"),
+                    ScanHit(index=21, char="\N{RIGHT-TO-LEFT MARK}", codepoint="U+200F"),
                 ],
             ),
             id='numbers between two right-to-left marks display as "300 200 100"',
         ),
         pytest.param(
-            "ign\u200eore",
+            "ign\N{LEFT-TO-RIGHT MARK}ore",
             InjectionError(
                 "Bidi spoofing detected",
-                hits=[ScanHit(index=3, char="\u200e", codepoint="U+200E")],
+                hits=[ScanHit(index=3, char="\N{LEFT-TO-RIGHT MARK}", codepoint="U+200E")],
             ),
             id="left-to-right mark splitting a keyword invisibly",
         ),
