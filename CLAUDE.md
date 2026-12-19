@@ -1,0 +1,21 @@
+# patdown
+
+- Commit straight to `main`. No git branches.
+- Check with `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy src tests`, `uv run pytest`.
+- Run the checks in their own step. Read the result. Then commit.
+- Commit only when every check is green.
+- Write the failing test first.
+- Name tests `test_<unit>_should_accept_...` or `test_<unit>_should_detect_...`.
+- Name the outcome, not the setup.
+- Put accept tests on top, detect tests below.
+- Never mix accept and detect cases in one test.
+- Write every case as `pytest.param(..., id="...")` with an ASCII id.
+- Write non-ASCII characters as `\N{NAME}`.
+- End test URLs and domains in `.invalid`.
+- Test each unit in its own file.
+- Keep `validate_text` tests for combined scenarios.
+- Write one `if` per outcome, its message inline.
+- Never build a message from a condition or a shared constant.
+- Name functions by what they return or do.
+- Delete false doc claims. Don't add new ones.
+- Say "allowing flags", never "allowance".
