@@ -31,6 +31,8 @@ def test_validate_path_should_accept_relative_paths(path: str) -> None:
         pytest.param("//server/share/q1.pdf", id="UNC path with slashes"),
         pytest.param("\\\\?\\C:\\Windows", id="Windows device path with a question mark"),
         pytest.param("\\\\.\\pipe\\q1", id="Windows device path with a dot"),
+        pytest.param("\\\\.\\C:\\Windows", id="Windows device path with a dot before a drive"),
+        pytest.param("//?/C:/Windows", id="Windows device path with slashes"),
         pytest.param("C:\\Windows\\win.ini", id="drive letter with a backslash"),
         pytest.param("c:/Windows/win.ini", id="lowercase drive letter with a slash"),
         pytest.param("C:win.ini", id="drive-relative path"),

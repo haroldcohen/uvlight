@@ -1,0 +1,17 @@
+import regex
+
+from patdown.core.scan_hit import ScanHit
+
+# On NTFS a colon after a name opens a hidden stream of that file or folder:
+# "q1.pdf:evil.exe" and "q1.pdf::$DATA" slip past a check on the extension.
+# Every colon counts except the one after a leading drive letter, also behind
+# a "\\?\" or "\\.\" device prefix, or after a leading "file": the rooted
+# path check reports those. Each hit names a colon.
+ALTERNATE_DATA_STREAM_RE = regex.compile(r"(?<!^(?:[/\\]{2}[?.][/\\])?[a-zA-Z]|^(?i:file)):")
+
+
+def scan_for_alternate_data_streams(path: str) -> list[ScanHit]:
+    return [
+        ScanHit.of(match.start(), path[match.start()])
+        for match in ALTERNATE_DATA_STREAM_RE.finditer(path)
+    ]
