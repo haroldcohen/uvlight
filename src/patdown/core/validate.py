@@ -1,4 +1,4 @@
-from collections.abc import Callable, Collection
+from collections.abc import Collection
 from functools import partial
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, only
@@ -15,37 +15,29 @@ from patdown.core.smuggling.variation_selectors import scan_for_variation_select
 from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
 from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
 
-type Scan = Callable[[str], Either[InjectionError, str]]
-
 
 def validate_text(
     text: str, allow: Collection[AllowLegitimateCharacters] = frozenset()
 ) -> Either[InjectionError, str]:
-    return (
-        decode_punycode(text)
-        .bind(on_decoded(scan_for_cyrillic_homoglyphs))
-        .bind(on_decoded(scan_for_variation_selector_smuggling))
-        .bind(on_decoded(scan_for_tag_character_smuggling))
-        .bind(on_decoded(scan_for_bidi_spoofing))
+    return decode_punycode(text).bind(partial(scan_decoded_text, allow=allow))
+
+
+def scan_decoded_text(
+    decoded: DecodedText, allow: Collection[AllowLegitimateCharacters]
+) -> Either[InjectionError, str]:
+    result = (
+        Right(value=decoded.text)
+        .bind(scan_for_cyrillic_homoglyphs)
+        .bind(scan_for_variation_selector_smuggling)
+        .bind(scan_for_tag_character_smuggling)
+        .bind(scan_for_bidi_spoofing)
         .bind(
-            on_decoded(
-                partial(
-                    scan_for_invisible_character_smuggling,
-                    allow=only(AllowLegitimateInvisibleCharacters, allow),
-                )
+            partial(
+                scan_for_invisible_character_smuggling,
+                allow=only(AllowLegitimateInvisibleCharacters, allow),
             )
         )
-        .map(lambda decoded: decoded.original)
     )
-
-
-def on_decoded(scan: Scan) -> Callable[[DecodedText], Either[InjectionError, DecodedText]]:
-    """Run `scan` on the decoded text; point its hit back into the original text."""
-
-    def scan_decoded(decoded: DecodedText) -> Either[InjectionError, DecodedText]:
-        result = scan(decoded.text)
-        if isinstance(result, Right):
-            return Right(value=decoded)
-        return Left(locate_in_original_text(result.value, decoded))
-
-    return scan_decoded
+    if isinstance(result, Right):
+        return Right(value=decoded.original)
+    return Left(locate_in_original_text(result.value, decoded))
