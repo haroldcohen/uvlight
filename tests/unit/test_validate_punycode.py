@@ -1,10 +1,12 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
+from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.either import Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
+from patdown.core.smuggling.variation_selectors import AllowLegitimateVariationSelectors
 from patdown.core.validate import validate_text
 
 # Accepted text: validate_text returns Right.
@@ -145,7 +147,7 @@ def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_
         ),
         pytest.param(
             "Visit xn--mnchen-3ya.de, then xn--h6e5bb",
-            AllowLegitimateInvisibleCharacters.MONGOLIAN_VARIATION_SELECTORS,
+            AllowLegitimateVariationSelectors.MONGOLIAN,
             30,
             "\N{MONGOLIAN FREE VARIATION SELECTOR ONE}",
             id="xn--h6e5bb decodes to Mongolian spelling, in a label after another label",
@@ -153,7 +155,7 @@ def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_
     ],
 )
 def test_validate_text_should_detect_invisible_characters_in_a_decoded_label_even_if_allowed(
-    text: str, allowed: AllowLegitimateInvisibleCharacters, index: int, char: str
+    text: str, allowed: AllowLegitimateCharacters, index: int, char: str
 ) -> None:
     expected = Left(
         value=[

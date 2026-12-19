@@ -12,7 +12,10 @@ from patdown.core.smuggling.invisible_characters import (
     scan_for_invisible_character_smuggling,
 )
 from patdown.core.smuggling.tag_characters import scan_for_tag_character_smuggling
-from patdown.core.smuggling.variation_selectors import scan_for_variation_selector_smuggling
+from patdown.core.smuggling.variation_selectors import (
+    AllowLegitimateVariationSelectors,
+    scan_for_variation_selector_smuggling,
+)
 from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
 from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
 
@@ -31,7 +34,13 @@ def scan_decoded_text(
 ) -> Either[list[InjectionError], str]:
     scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
-        (scan_for_variation_selector_smuggling, "Variation selector smuggling detected"),
+        (
+            partial(
+                scan_for_variation_selector_smuggling,
+                allow=only(AllowLegitimateVariationSelectors, allow),
+            ),
+            "Variation selector smuggling detected",
+        ),
         (scan_for_tag_character_smuggling, "Tag character smuggling detected"),
         (scan_for_bidi_spoofing, "Bidi spoofing detected"),
         (
