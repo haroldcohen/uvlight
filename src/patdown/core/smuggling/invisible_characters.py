@@ -67,5 +67,5 @@ def scan_for_invisible_character_smuggling(
     if match:
         index = match.start()
         char = text[index]
-        return [ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")]
+        return [ScanHit.of(index, char)]
     return []

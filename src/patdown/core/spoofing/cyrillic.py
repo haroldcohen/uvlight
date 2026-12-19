@@ -10,5 +10,5 @@ def scan_for_cyrillic_homoglyphs(text: str) -> list[ScanHit]:
     if match:
         index = match.start()
         char = text[index]
-        return [ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")]
+        return [ScanHit.of(index, char)]
     return []

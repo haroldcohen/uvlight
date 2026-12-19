@@ -84,6 +84,6 @@ def punycode_spoofing(index: int, char: str) -> Left[InjectionError]:
     return Left(
         InjectionError(
             "Punycode spoofing detected",
-            hits=[ScanHit(index=index, char=char, codepoint=f"U+{ord(char):04X}")],
+            hits=[ScanHit.of(index, char)],
         )
     )
