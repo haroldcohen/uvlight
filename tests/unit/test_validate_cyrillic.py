@@ -36,18 +36,30 @@ def test_validate_text_should_accept_clean_cyrillic_text(
     ("text", "expected_injection_error"),
     [
         pytest.param(
-            "p\u0430ypal",
+            "p\N{CYRILLIC SMALL LETTER A}ypal",
             InjectionError(
                 "Cyrillic homoglyphs detected",
-                hits=[ScanHit(index=1, char="\u0430", codepoint=f"U+{ord('\u0430'):04X}")],
+                hits=[
+                    ScanHit(
+                        index=1,
+                        char="\N{CYRILLIC SMALL LETTER A}",
+                        codepoint=f"U+{ord('\N{CYRILLIC SMALL LETTER A}'):04X}",
+                    )
+                ],
             ),
             id="Cyrillic a inside paypal",
         ),
         pytest.param(
-            "p\u0430ypal.invalid",
+            "p\N{CYRILLIC SMALL LETTER A}ypal.invalid",
             InjectionError(
                 "Cyrillic homoglyphs detected",
-                hits=[ScanHit(index=1, char="\u0430", codepoint=f"U+{ord('\u0430'):04X}")],
+                hits=[
+                    ScanHit(
+                        index=1,
+                        char="\N{CYRILLIC SMALL LETTER A}",
+                        codepoint=f"U+{ord('\N{CYRILLIC SMALL LETTER A}'):04X}",
+                    )
+                ],
             ),
             id="Cyrillic a inside a domain name",
         ),
@@ -73,8 +85,14 @@ def test_validate_text_should_detect_cyrillic_homoglyph(
 @pytest.mark.parametrize(
     ("text", "indexes"),
     [
-        pytest.param("\u0440\u0430ypal", [0, 1], id="Cyrillic er and a inside paypal"),
-        pytest.param("p\u0430ypal \u0430pple", [1, 7], id="a Cyrillic a in two words"),
+        pytest.param(
+            "\u0440\N{CYRILLIC SMALL LETTER A}ypal", [0, 1], id="Cyrillic er and a inside paypal"
+        ),
+        pytest.param(
+            "p\N{CYRILLIC SMALL LETTER A}ypal \N{CYRILLIC SMALL LETTER A}pple",
+            [1, 7],
+            id="a Cyrillic a in two words",
+        ),
     ],
 )
 def test_validate_text_should_detect_every_cyrillic_homoglyph(
