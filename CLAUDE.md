@@ -12,6 +12,7 @@
 - Write every case as `pytest.param(..., id="...")` with an ASCII id.
 - Write non-ASCII characters as `\N{NAME}`.
 - Write unassigned code points as `\U` escapes.
+- Keep Hebrew and Arabic words as raw text.
 - End test URLs and domains in `.invalid`.
 - Test each unit in its own file.
 - Keep `validate_text` tests for combined scenarios.
