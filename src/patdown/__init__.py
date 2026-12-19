@@ -1,6 +1,6 @@
 """patdown: fast detection of Unicode and text spoofing."""
 
-from patdown.api.validate import validate_text
+from patdown.api.validate_text import validate_text
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
