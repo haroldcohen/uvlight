@@ -125,7 +125,10 @@ def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_cont
             "transfer\u200f 100 200 300\u200f to Bob",
             InjectionError(
                 "Bidi spoofing detected",
-                hits=[ScanHit(index=8, char="\u200f", codepoint="U+200F")],
+                hits=[
+                    ScanHit(index=8, char="\u200f", codepoint="U+200F"),
+                    ScanHit(index=21, char="\u200f", codepoint="U+200F"),
+                ],
             ),
             id='numbers between two right-to-left marks display as "300 200 100"',
         ),
