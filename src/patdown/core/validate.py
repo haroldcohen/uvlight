@@ -29,9 +29,11 @@ def validate_text(
         .bind(on_decoded(scan_for_tag_character_smuggling))
         .bind(on_decoded(scan_for_bidi_spoofing))
         .bind(
-            partial(
-                scan_decoded_for_invisible_character_smuggling,
-                allow=only(AllowLegitimateInvisibleCharacters, allow),
+            on_decoded(
+                partial(
+                    scan_for_invisible_character_smuggling,
+                    allow=only(AllowLegitimateInvisibleCharacters, allow),
+                )
             )
         )
         .map(lambda decoded: decoded.original)
@@ -62,11 +64,3 @@ def on_decoded(scan: Scan) -> Callable[[DecodedText], Either[InjectionError, Dec
         )
 
     return scan_decoded
-
-
-def scan_decoded_for_invisible_character_smuggling(
-    decoded: DecodedText, allow: AllowLegitimateInvisibleCharacters
-) -> Either[InjectionError, DecodedText]:
-    labels = [label.decoded for label in decoded.labels]
-    scan = partial(scan_for_invisible_character_smuggling, allow=allow, labels=labels)
-    return on_decoded(scan)(decoded)

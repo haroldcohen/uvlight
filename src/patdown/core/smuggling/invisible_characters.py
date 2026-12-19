@@ -1,4 +1,3 @@
-from collections.abc import Collection
 from enum import auto
 from functools import cache
 
@@ -63,20 +62,10 @@ def invisible_character_re(allow: AllowLegitimateInvisibleCharacters) -> regex.P
     return regex.compile(exceptions + INVISIBLE_CHARACTER_RE, regex.V1)
 
 
-# The caller's flags vouch for the caller's own text, never for what a label
-# decodes to: inside `labels` (spans of `text`), every flag is ignored.
 def scan_for_invisible_character_smuggling(
-    text: str, allow: AllowLegitimateInvisibleCharacters, labels: Collection[range]
+    text: str, allow: AllowLegitimateInvisibleCharacters
 ) -> Either[InjectionError, str]:
-    in_labels = (
-        match
-        for match in invisible_character_re(AllowLegitimateInvisibleCharacters(0)).finditer(text)
-        if any(match.start() in label for label in labels)
-    )
-    matches = [invisible_character_re(allow).search(text), next(in_labels, None)]
-    match = min(
-        (match for match in matches if match), key=lambda match: match.start(), default=None
-    )
+    match = invisible_character_re(allow).search(text)
     if match:
         index = match.start()
         char = text[index]
