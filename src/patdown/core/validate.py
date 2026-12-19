@@ -51,8 +51,11 @@ def scan_decoded_text(
             "Invisible character smuggling detected",
         ),
     ]
+    errors: list[InjectionError] = []
     for scan, attack in scanners:
         hits = scan(decoded.text)
         if hits:
-            return Left(value=[locate_in_original_text(InjectionError(attack, hits=hits), decoded)])
+            errors.append(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
+    if errors:
+        return Left(value=errors)
     return Right(value=decoded.original)

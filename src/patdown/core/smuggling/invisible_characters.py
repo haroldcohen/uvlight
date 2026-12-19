@@ -8,8 +8,8 @@ from patdown.core.scan_hit import ScanHit
 
 # Invisible characters are Unicode's default ignorable code points: they
 # render as nothing, so they split keywords and carry hidden data. The
-# variation selectors (Mongolian ones included) and tag characters are left
-# to their own scanners.
+# variation selectors (Mongolian ones included), tag characters and bidi
+# controls are left to their own scanners.
 # Joiners have legitimate uses, skipped here (a simpler form of RFC 5892's
 # CONTEXTJ rules), and are never allowed next to a Latin letter:
 # - ZERO WIDTH JOINER between two emoji, the first one optionally styled
@@ -41,6 +41,7 @@ INVISIBLE_CHARACTER_RE = (
     r"\N{ZERO WIDTH NON-JOINER}(?=[\p{Script=Arabic}&&\p{L}])(*SKIP)(*FAIL)"
     r"|[\p{Default_Ignorable_Code_Point}--["
     r"\p{Variation_Selector}"
+    r"\p{Bidi_Control}"
     r"\U000E0000-\U000E007F"  # tag characters
     r"]]"
 )
