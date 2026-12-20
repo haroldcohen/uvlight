@@ -8,7 +8,7 @@ from patdown.core.scan_hit import ScanHit
 # without a slash after the colon. A leading "~" reaches a home folder once
 # expanded. A "file:" URL reaches any file once opened. Its hit names the
 # first character.
-ROOTED_PATH_RE = regex.compile(r"[/\\~]|[a-zA-Z]:|(?i:file):")
+ROOTED_PATH_RE = regex.compile(r"[/\\~]|[a-zA-Z]:|[fF][iI][lL][eE]:")
 
 
 def scan_for_rooted_path(path: str) -> list[ScanHit]:

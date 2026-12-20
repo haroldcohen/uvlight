@@ -23,7 +23,7 @@ from patdown.core.scan_hit import ScanHit
 # and every character NFKC changes. Its hit names the first such character.
 # This keeps every character the caller's allow flags can let through out of
 # decoded labels.
-PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])xn--[a-z0-9-]*", regex.IGNORECASE)
+PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])[xX][nN]--[a-zA-Z0-9-]*")
 CAPITAL_RE = regex.compile(r"[A-Z]")
 FORBIDDEN_IN_A_LABEL_RE = regex.compile(
     r"[[\p{Default_Ignorable_Code_Point}--[\N{ZERO WIDTH NON-JOINER}\N{ZERO WIDTH JOINER}]]"

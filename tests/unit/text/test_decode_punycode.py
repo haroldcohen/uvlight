@@ -34,6 +34,12 @@ def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) 
             id="xn--mnchen-3ya decodes to muenchen",
         ),
         pytest.param(
+            "xn--mnchen-3ya\N{KELVIN SIGN}",
+            "m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen\N{KELVIN SIGN}",
+            (DecodedLabel(original=range(14), decoded=range(7)),),
+            id="a label ends before a KELVIN SIGN",
+        ),
+        pytest.param(
             "xn--mnchen-3ya.xn--pypal-4ve.invalid",
             "m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen."
             "p\N{CYRILLIC SMALL LETTER A}ypal.invalid",

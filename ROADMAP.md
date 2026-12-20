@@ -5,9 +5,6 @@ No order or priority yet.
 ## Needs a design first
 - Per-input entry points: `validate_url`, `validate_config_value`, `validate_csv_cell`.
 
-## Text
-- ASCII-only case matching in the device name, `file:` and `xn--` patterns.
-
 ## URLs
 - CRLF and header injection: raw, URL-encoded, double-encoded, escaped.
 - Dangerous schemes, including a leading control character or space.

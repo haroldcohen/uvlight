@@ -41,6 +41,9 @@ def test_validate_path_should_accept_names_close_to_device_names(path: str) -> N
         pytest.param("reports/COM\N{SUPERSCRIPT TWO}", [8], id="COM with SUPERSCRIPT TWO"),
         pytest.param("reports/LPT\N{SUPERSCRIPT THREE}.txt", [8], id="LPT with SUPERSCRIPT THREE"),
         pytest.param("reports/CONIN$", [8], id="CONIN$"),
+        pytest.param(
+            "reports/con\N{LATIN SMALL LETTER DOTLESS I}n$", [8], id="CONIN$ with a DOTLESS I"
+        ),
         pytest.param("reports/conout$.txt", [8], id="CONOUT$ with an extension"),
         pytest.param("con/nul", [0, 4], id="two device names"),
     ],

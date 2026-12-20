@@ -15,6 +15,16 @@ from patdown import InjectionError, Left, ScanHit, validate_path
         pytest.param("ab:c", [2], id="colon after two letters"),
         pytest.param("1:c", [1], id="colon after a digit"),
         pytest.param("reports/file:evil", [12], id="colon after file inside a path"),
+        pytest.param(
+            "f\N{LATIN CAPITAL LETTER I WITH DOT ABOVE}le:evil",
+            [4],
+            id="colon after file with I WITH DOT ABOVE: not a file URL",
+        ),
+        pytest.param(
+            "f\N{LATIN SMALL LETTER DOTLESS I}le:evil",
+            [4],
+            id="colon after file with DOTLESS I: not a file URL",
+        ),
     ],
 )
 def test_validate_path_should_detect_alternate_data_streams(path: str, indexes: list[int]) -> None:

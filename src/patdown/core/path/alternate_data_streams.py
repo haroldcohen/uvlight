@@ -7,7 +7,7 @@ from patdown.core.scan_hit import ScanHit
 # Every colon counts except the one after a leading drive letter, also behind
 # a "\\?\" or "\\.\" device prefix, or after a leading "file": the rooted
 # path check reports those. Each hit names a colon.
-ALTERNATE_DATA_STREAM_RE = regex.compile(r"(?<!^(?:[/\\]{2}[?.][/\\])?[a-zA-Z]|^(?i:file)):")
+ALTERNATE_DATA_STREAM_RE = regex.compile(r"(?<!^(?:[/\\]{2}[?.][/\\])?[a-zA-Z]|^[fF][iI][lL][eE]):")
 
 
 def scan_for_alternate_data_streams(path: str) -> list[ScanHit]:
