@@ -48,6 +48,12 @@ def test_validate_path_should_accept_clean_paths(path: str) -> None:
             id="bold math q in a file name",
         ),
         pytest.param(
+            "reports/\N{LATIN SMALL LIGATURE FI}le.pdf",
+            8,
+            "ASCII folding homoglyphs detected",
+            id="ligature fi in a file name",
+        ),
+        pytest.param(
             "q1\N{VARIATION SELECTOR-1}\N{VARIATION SELECTOR-2}.pdf",
             2,
             "Variation selector smuggling detected",

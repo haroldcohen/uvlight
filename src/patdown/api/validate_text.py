@@ -17,6 +17,7 @@ from patdown.core.text.smuggling.variation_selectors import (
     AllowLegitimateVariationSelectors,
     scan_for_variation_selector_smuggling,
 )
+from patdown.core.text.spoofing.ascii_folding_homoglyphs import scan_for_ascii_folding_homoglyphs
 from patdown.core.text.spoofing.bidi_controls import scan_for_bidi_spoofing
 from patdown.core.text.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
 from patdown.core.text.spoofing.fullwidth import (
@@ -66,6 +67,7 @@ def _scan_decoded_text(
             ),
             "Math letter homoglyphs detected",
         ),
+        (scan_for_ascii_folding_homoglyphs, "ASCII folding homoglyphs detected"),
         (scan_for_idna_dot_homoglyphs, "IDNA dot homoglyphs detected"),
         (
             partial(

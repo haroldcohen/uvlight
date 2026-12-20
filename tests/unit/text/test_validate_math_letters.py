@@ -22,7 +22,6 @@ BOLD_PAYPAL = (
         pytest.param("m\N{SUPERSCRIPT TWO}", id="SUPERSCRIPT TWO: a superscript, not a font"),
         pytest.param("Brand\N{TRADE MARK SIGN}", id="TRADE MARK SIGN: a superscript, not a font"),
         pytest.param("\N{VULGAR FRACTION ONE HALF}", id="VULGAR FRACTION ONE HALF"),
-        pytest.param("\N{LATIN SMALL LIGATURE FI}le", id="LATIN SMALL LIGATURE FI"),
         pytest.param("\N{ALEF SYMBOL}0", id="ALEF SYMBOL: compatibility, not a font"),
         pytest.param(
             "\N{SIGNWRITING HAND-FIST INDEX}",
