@@ -131,6 +131,8 @@ def test_validate_text_should_accept_a_leading_bom_if_allowed() -> None:
         pytest.param("x\N{INVISIBLE TIMES}y", 1, id="invisible times between two letters"),
         pytest.param("\N{HANGUL FILLER}", 0, id='Hangul filler as a "blank" user name'),
         pytest.param("\N{HALFWIDTH HANGUL FILLER}", 0, id="halfwidth Hangul filler"),
+        pytest.param("admin\N{HANGUL CHOSEONG FILLER}istrator", 5, id="Hangul choseong filler"),
+        pytest.param("admin\N{HANGUL JUNGSEONG FILLER}istrator", 5, id="Hangul jungseong filler"),
         pytest.param("\N{KHMER VOWEL INHERENT AQ}", 0, id="Khmer inherent vowel"),
         pytest.param("\N{SHORTHAND FORMAT LETTER OVERLAP}", 0, id="shorthand format control"),
         pytest.param("\N{MUSICAL SYMBOL BEGIN BEAM}", 0, id="musical format control"),

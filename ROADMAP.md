@@ -7,7 +7,6 @@ No order or priority yet.
 
 ## Text
 - Braille blank U+2800: invisible check or a blank lookalike check (NBSP, U+2000-U+200A, U+3000).
-- Pin U+115F and U+1160 with tests: caught, not pinned.
 - Unassigned code points (`\p{Cn}`), and pinning or documenting the Unicode version.
 - Rare compatibility forms that fold to ASCII: long s, Kelvin sign, ligatures. Not `ß` or `İ`.
 - ASCII-only case matching in the device name, `file:` and `xn--` patterns.
