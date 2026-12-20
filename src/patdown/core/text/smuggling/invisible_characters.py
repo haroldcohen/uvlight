@@ -6,10 +6,10 @@ import regex
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.scan_hit import ScanHit
 
-# Invisible characters are Unicode's default ignorable code points: they
-# render as nothing, so they split keywords and carry hidden data. The
-# variation selectors (Mongolian ones included), tag characters and bidi
-# controls are left to their own scanners.
+# Invisible characters are Unicode's default ignorable code points, and the
+# Braille blank, a symbol: they render as nothing, so they split keywords and
+# carry hidden data. The variation selectors (Mongolian ones included), tag
+# characters and bidi controls are left to their own scanners.
 # Joiners have legitimate uses, skipped here (a simpler form of RFC 5892's
 # CONTEXTJ rules), and are never allowed next to a Latin letter:
 # - ZERO WIDTH JOINER between two emoji, the first one optionally styled
@@ -39,7 +39,7 @@ INVISIBLE_CHARACTER_RE = (
     r"[\N{ZERO WIDTH NON-JOINER}\N{ZERO WIDTH JOINER}](*SKIP)(*FAIL)"
     r"|(?<=[\p{Script=Arabic}&&\p{L}]\p{Mn}*)"
     r"\N{ZERO WIDTH NON-JOINER}(?=[\p{Script=Arabic}&&\p{L}])(*SKIP)(*FAIL)"
-    r"|[\p{Default_Ignorable_Code_Point}--["
+    r"|[\p{Default_Ignorable_Code_Point}\N{BRAILLE PATTERN BLANK}--["
     r"\p{Variation_Selector}"
     r"\p{Bidi_Control}"
     r"\U000E0000-\U000E007F"  # tag characters

@@ -6,7 +6,6 @@ No order or priority yet.
 - Per-input entry points: `validate_url`, `validate_config_value`, `validate_csv_cell`.
 
 ## Text
-- Braille blank U+2800: invisible check or a blank lookalike check (NBSP, U+2000-U+200A, U+3000).
 - Unassigned code points (`\p{Cn}`), and pinning or documenting the Unicode version.
 - Rare compatibility forms that fold to ASCII: long s, Kelvin sign, ligatures. Not `ß` or `İ`.
 - ASCII-only case matching in the device name, `file:` and `xn--` patterns.

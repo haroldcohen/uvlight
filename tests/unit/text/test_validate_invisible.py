@@ -58,6 +58,9 @@ KHAH_WAW_ALEF_HEH_MEEM = (
             id="Persian: kasra before the ZWNJ",
         ),
         pytest.param(
+            "\N{BRAILLE PATTERN DOTS-1}\N{BRAILLE PATTERN DOTS-12}", id="Braille letters a and b"
+        ),
+        pytest.param(
             "0\N{VARIATION SELECTOR-1}",
             id="slashed zero: variation selectors are not this scanner's",
         ),
@@ -133,6 +136,7 @@ def test_validate_text_should_accept_a_leading_bom_if_allowed() -> None:
         pytest.param("\N{HALFWIDTH HANGUL FILLER}", 0, id="halfwidth Hangul filler"),
         pytest.param("admin\N{HANGUL CHOSEONG FILLER}istrator", 5, id="Hangul choseong filler"),
         pytest.param("admin\N{HANGUL JUNGSEONG FILLER}istrator", 5, id="Hangul jungseong filler"),
+        pytest.param("admin\N{BRAILLE PATTERN BLANK}istrator", 5, id="Braille blank"),
         pytest.param("\N{KHMER VOWEL INHERENT AQ}", 0, id="Khmer inherent vowel"),
         pytest.param("\N{SHORTHAND FORMAT LETTER OVERLAP}", 0, id="shorthand format control"),
         pytest.param("\N{MUSICAL SYMBOL BEGIN BEAM}", 0, id="musical format control"),
