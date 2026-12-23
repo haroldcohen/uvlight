@@ -62,6 +62,13 @@ def test_validate_text_should_accept_clean_punycode_labels(
             "Cyrillic homoglyphs detected in a punycode label",
             id="xn--xn--pypal-4ve- decodes to the spoofed label xn--pypal-4ve",
         ),
+        pytest.param(
+            "https://xn--ib9b.invalid",
+            8,
+            "\U0000d800",
+            "Lone surrogates detected in a punycode label",
+            id="xn--ib9b decodes to a lone surrogate",
+        ),
     ],
 )
 def test_validate_text_should_detect_spoofing_in_decoded_punycode_labels(

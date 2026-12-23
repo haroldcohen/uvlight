@@ -12,6 +12,7 @@ from patdown.core.path.short_names import scan_for_short_names
 from patdown.core.path.trailing_dots_or_spaces import scan_for_trailing_dots_or_spaces
 from patdown.core.path.traversal import scan_for_path_traversal
 from patdown.core.scan_hit import ScanHit
+from patdown.core.text.encoding_based.lone_surrogates import scan_for_lone_surrogates
 from patdown.core.text.smuggling.control_characters import scan_for_control_character_smuggling
 from patdown.core.text.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
@@ -69,6 +70,7 @@ def validate_path(path: str) -> Either[list[InjectionError], str]:
             "Invisible character smuggling detected",
         ),
         (scan_for_control_character_smuggling, "Control character smuggling detected"),
+        (scan_for_lone_surrogates, "Lone surrogates detected"),
         (scan_for_dot_and_slash_homoglyphs, "Dot and slash homoglyphs detected"),
         (scan_for_rooted_path, "Rooted path detected"),
         (scan_for_path_traversal, "Path traversal detected"),

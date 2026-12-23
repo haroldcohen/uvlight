@@ -84,6 +84,12 @@ def test_validate_path_should_accept_clean_paths(path: str) -> None:
             id="NULL truncating the extension",
         ),
         pytest.param(
+            "q1\U0000dcff.pdf",
+            2,
+            "Lone surrogates detected",
+            id="surrogateescape byte in a file name",
+        ),
+        pytest.param(
             "\N{ZERO WIDTH NO-BREAK SPACE}q1.pdf",
             0,
             "Invisible character smuggling detected",
