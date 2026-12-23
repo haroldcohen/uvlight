@@ -54,6 +54,12 @@ def test_validate_path_should_accept_clean_paths(path: str) -> None:
             id="ligature fi in a file name",
         ),
         pytest.param(
+            "reports/e\N{COMBINING ACUTE ACCENT}\N{COMBINING DOT BELOW}.pdf",
+            10,
+            "Misordered combining marks detected",
+            id="dot below after acute in a file name",
+        ),
+        pytest.param(
             "q1\N{VARIATION SELECTOR-1}\N{VARIATION SELECTOR-2}.pdf",
             2,
             "Variation selector smuggling detected",

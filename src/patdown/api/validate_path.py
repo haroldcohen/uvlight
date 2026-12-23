@@ -25,6 +25,7 @@ from patdown.core.text.smuggling.variation_selectors import (
 )
 from patdown.core.text.spoofing.ascii_folding_homoglyphs import scan_for_ascii_folding_homoglyphs
 from patdown.core.text.spoofing.bidi_controls import scan_for_bidi_spoofing
+from patdown.core.text.spoofing.combining_mark_order import scan_for_misordered_combining_marks
 from patdown.core.text.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
 from patdown.core.text.spoofing.fullwidth import (
     AllowLegitimateFullwidthLetters,
@@ -55,6 +56,7 @@ def validate_path(path: str) -> Either[list[InjectionError], str]:
             "Math letter homoglyphs detected",
         ),
         (scan_for_ascii_folding_homoglyphs, "ASCII folding homoglyphs detected"),
+        (scan_for_misordered_combining_marks, "Misordered combining marks detected"),
         (
             partial(
                 scan_for_variation_selector_smuggling, allow=AllowLegitimateVariationSelectors(0)
