@@ -56,19 +56,11 @@ def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) 
             id="xn--xn--pypal-4ve- decodes to the label xn--pypal-4ve, decoded too",
         ),
         pytest.param(
-            "xn--mgbn2ecje63gr19l",
-            "\N{ARABIC LETTER MEEM}\N{ARABIC LETTER FARSI YEH}\N{ZERO WIDTH NON-JOINER}"
-            "\N{ARABIC LETTER KHAH}\N{ARABIC LETTER WAW}\N{ARABIC LETTER ALEF}"
-            "\N{ARABIC LETTER HEH}\N{ARABIC LETTER MEEM}",
-            (DecodedLabel(original=range(20), decoded=range(8)),),
-            id="xn--mgbn2ecje63gr19l decodes to Persian with a ZERO WIDTH NON-JOINER",
-        ),
-        pytest.param(
-            "xn--11b2ezcw70k",
-            "\N{DEVANAGARI LETTER KA}\N{DEVANAGARI SIGN VIRAMA}\N{ZERO WIDTH JOINER}"
-            "\N{DEVANAGARI LETTER SSA}",
-            (DecodedLabel(original=range(15), decoded=range(4)),),
-            id="xn--11b2ezcw70k decodes to Devanagari with a ZERO WIDTH JOINER",
+            "xn--kxae4bpq",
+            "\N{GREEK SMALL LETTER SIGMA}\N{GREEK SMALL LETTER OMICRON}\N{GREEK SMALL LETTER PHI}"
+            "\N{GREEK SMALL LETTER IOTA WITH TONOS}\N{GREEK SMALL LETTER ALPHA}",
+            (DecodedLabel(original=range(12), decoded=range(5)),),
+            id="xn--kxae4bpq decodes to Greek with a medial sigma",
         ),
     ],
 )
@@ -187,6 +179,44 @@ def test_decode_punycode_should_detect_labels_that_decode_to_invisible_character
     ],
 )
 def test_decode_punycode_should_detect_labels_that_decode_to_fullwidth_or_math_letters(
+    text: str, char: str
+) -> None:
+    expected = DecodedText(
+        original=text,
+        text=text,
+        labels=(),
+        broken_labels=(ScanHit(index=0, char=char, codepoint=f"U+{ord(char):04X}"),),
+    )
+    result = decode_punycode(text)
+    assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "char"),
+    [
+        pytest.param(
+            "xn--fa-hia.invalid",
+            "\N{LATIN SMALL LETTER SHARP S}",
+            id="xn--fa-hia decodes to fa with a sharp s, fass to a transitional resolver",
+        ),
+        pytest.param(
+            "xn--3xab.invalid",
+            "\N{GREEK SMALL LETTER FINAL SIGMA}",
+            id="xn--3xab decodes to Greek with a final sigma",
+        ),
+        pytest.param(
+            "xn--mgbn2ecje63gr19l",
+            "\N{ZERO WIDTH NON-JOINER}",
+            id="xn--mgbn2ecje63gr19l decodes to Persian with a ZERO WIDTH NON-JOINER",
+        ),
+        pytest.param(
+            "xn--11b2ezcw70k",
+            "\N{ZERO WIDTH JOINER}",
+            id="xn--11b2ezcw70k decodes to Devanagari with a ZERO WIDTH JOINER",
+        ),
+    ],
+)
+def test_decode_punycode_should_detect_labels_that_decode_to_deviation_characters(
     text: str, char: str
 ) -> None:
     expected = DecodedText(

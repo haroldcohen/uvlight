@@ -17,17 +17,20 @@ from patdown.core.scan_hit import ScanHit
 # browsers and DNS ignore case, but IDNA lowercases a domain before encoding it,
 # so capitals mean someone wrote the label by hand to slip past a filter. Its
 # hit names the first capital. So is a label that decodes to an invisible
-# character, a fullwidth form or a font variant such as a math letter: IDNA
-# (RFC 5892) forbids default ignorable characters in a label, except the two
-# joiners it allows in context, which the invisible character scanner checks,
-# and every character NFKC changes. Its hit names the first such character.
+# character, a fullwidth form, a font variant such as a math letter, or a
+# deviation character: IDNA (RFC 5892) forbids default ignorable characters in
+# a label (the two joiners only outside their context) and every character NFKC
+# changes. The deviation characters (sharp s, final sigma, and the two joiners
+# even in context) make one label name two domains: a transitional resolver
+# (UTS #46) maps the sharp s to "ss" and the final sigma to a sigma, and drops
+# the joiners. Its hit names the first such character.
 # This keeps every character the caller's allow flags can let through out of
 # decoded labels.
 PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])[xX][nN]--[a-zA-Z0-9-]*")
 CAPITAL_RE = regex.compile(r"[A-Z]")
 FORBIDDEN_IN_A_LABEL_RE = regex.compile(
-    r"[[\p{Default_Ignorable_Code_Point}--[\N{ZERO WIDTH NON-JOINER}\N{ZERO WIDTH JOINER}]]"
-    r"\p{Decomposition_Type=Wide}\p{Decomposition_Type=Font}]",
+    r"[\p{Default_Ignorable_Code_Point}\p{Decomposition_Type=Wide}\p{Decomposition_Type=Font}"
+    r"\N{LATIN SMALL LETTER SHARP S}\N{GREEK SMALL LETTER FINAL SIGMA}]",
     regex.V1,
 )
 
