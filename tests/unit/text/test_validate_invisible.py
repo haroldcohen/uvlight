@@ -68,6 +68,22 @@ KHAH_WAW_ALEF_HEH_MEEM = (
             "\N{CJK UNIFIED IDEOGRAPH-845B}\N{VARIATION SELECTOR-256}",
             id="last ideographic variation selector",
         ),
+        pytest.param(
+            "\N{ARABIC NUMBER SIGN}\N{ARABIC-INDIC DIGIT ONE}\N{ARABIC-INDIC DIGIT TWO}",
+            id="Arabic number sign: a visible format character",
+        ),
+        pytest.param(
+            "\N{ARABIC END OF AYAH}\N{ARABIC-INDIC DIGIT FIVE}",
+            id="Arabic end of ayah: a visible format character",
+        ),
+        pytest.param(
+            "\N{SYRIAC ABBREVIATION MARK}\N{SYRIAC LETTER ALAPH}\N{SYRIAC LETTER BETH}",
+            id="Syriac abbreviation mark: a visible format character",
+        ),
+        pytest.param(
+            "\N{KAITHI NUMBER SIGN}\N{DEVANAGARI DIGIT ONE}",
+            id="Kaithi number sign: a visible format character",
+        ),
     ],
 )
 def test_validate_text_should_accept_legitimate_invisible_characters(
@@ -140,6 +156,25 @@ def test_validate_text_should_accept_a_leading_bom_if_allowed() -> None:
         pytest.param("\N{KHMER VOWEL INHERENT AQ}", 0, id="Khmer inherent vowel"),
         pytest.param("\N{SHORTHAND FORMAT LETTER OVERLAP}", 0, id="shorthand format control"),
         pytest.param("\N{MUSICAL SYMBOL BEGIN BEAM}", 0, id="musical format control"),
+        pytest.param(
+            "ign\N{INTERLINEAR ANNOTATION ANCHOR}ore", 3, id="interlinear annotation anchor"
+        ),
+        pytest.param(
+            "ign\N{INTERLINEAR ANNOTATION SEPARATOR}ore", 3, id="interlinear annotation separator"
+        ),
+        pytest.param(
+            "ign\N{INTERLINEAR ANNOTATION TERMINATOR}ore", 3, id="interlinear annotation terminator"
+        ),
+        pytest.param(
+            "ign\N{EGYPTIAN HIEROGLYPH VERTICAL JOINER}ore",
+            3,
+            id="first Egyptian hieroglyph format control",
+        ),
+        pytest.param(
+            "ign\N{EGYPTIAN HIEROGLYPH END WALLED ENCLOSURE}ore",
+            3,
+            id="last Egyptian hieroglyph format control",
+        ),
         pytest.param("a\U0000fff0", 1, id="unassigned U+FFF0, default ignorable"),
         pytest.param("a\U000e0080", 1, id="unassigned U+E0080, just above the tag characters"),
         pytest.param(
