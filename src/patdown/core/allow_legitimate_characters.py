@@ -12,7 +12,7 @@ class AllowLegitimateCharacters(Flag):
     """
 
 
-def only[F: AllowLegitimateCharacters](
+def keep_only[F: AllowLegitimateCharacters](
     kind: type[F], allow: Collection[AllowLegitimateCharacters]
 ) -> F:
     """The members of `allow` that belong to `kind`, combined."""

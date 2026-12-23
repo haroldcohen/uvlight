@@ -1,7 +1,7 @@
 from collections.abc import Callable, Collection
 from functools import partial
 
-from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, only
+from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, keep_only
 from patdown.core.decoded_text import DecodedText
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
@@ -57,14 +57,14 @@ def _find_errors_in_decoded_text(
         (
             partial(
                 scan_for_fullwidth_homoglyphs,
-                allow=only(AllowLegitimateFullwidthLetters, allow),
+                allow=keep_only(AllowLegitimateFullwidthLetters, allow),
             ),
             "Fullwidth homoglyphs detected",
         ),
         (
             partial(
                 scan_for_math_letter_homoglyphs,
-                allow=only(AllowLegitimateMathLetters, allow),
+                allow=keep_only(AllowLegitimateMathLetters, allow),
             ),
             "Math letter homoglyphs detected",
         ),
@@ -73,7 +73,7 @@ def _find_errors_in_decoded_text(
         (
             partial(
                 scan_for_variation_selector_smuggling,
-                allow=only(AllowLegitimateVariationSelectors, allow),
+                allow=keep_only(AllowLegitimateVariationSelectors, allow),
             ),
             "Variation selector smuggling detected",
         ),
@@ -82,7 +82,7 @@ def _find_errors_in_decoded_text(
         (
             partial(
                 scan_for_invisible_character_smuggling,
-                allow=only(AllowLegitimateInvisibleCharacters, allow),
+                allow=keep_only(AllowLegitimateInvisibleCharacters, allow),
             ),
             "Invisible character smuggling detected",
         ),
