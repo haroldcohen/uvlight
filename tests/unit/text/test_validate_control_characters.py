@@ -14,6 +14,7 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_text
         pytest.param("line one\r\nline two", id="carriage return and line feed"),
         pytest.param("a~b", id="TILDE, just below DELETE"),
         pytest.param("a\N{NO-BREAK SPACE}b", id="NO-BREAK SPACE, just above the C1 controls"),
+        pytest.param("a\N{HYPHENATION POINT}b", id="HYPHENATION POINT, just below LINE SEPARATOR"),
     ],
 )
 def test_validate_text_should_accept_clean_text(text: str) -> None:
@@ -43,7 +44,16 @@ def test_validate_text_should_accept_clean_text(text: str) -> None:
             [1],
             id="APPLICATION PROGRAM COMMAND, last C1 control",
         ),
+        pytest.param("a\N{LINE SEPARATOR}", [1], id="LINE SEPARATOR"),
+        pytest.param(
+            "a\N{PARAGRAPH SEPARATOR}", [1], id="PARAGRAPH SEPARATOR, just below the bidi controls"
+        ),
         pytest.param("ignore\N{NULL} previous", [6], id="NULL byte inside a sentence"),
+        pytest.param(
+            "user=bob\N{LINE SEPARATOR}level=admin",
+            [8],
+            id="LINE SEPARATOR forging a second log line",
+        ),
         pytest.param(
             "\N{ESCAPE}[8mhidden\N{ESCAPE}[0m", [0, 10], id="ANSI sequences concealing a word"
         ),

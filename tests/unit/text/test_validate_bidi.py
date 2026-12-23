@@ -35,9 +35,6 @@ def test_validate_text_should_accept_right_to_left_text(
         ),
         pytest.param("\N{HYPHEN}", id="HYPHEN, just above RIGHT-TO-LEFT MARK"),
         pytest.param(
-            "\N{PARAGRAPH SEPARATOR}", id="PARAGRAPH SEPARATOR, just below LEFT-TO-RIGHT EMBEDDING"
-        ),
-        pytest.param(
             "\N{NARROW NO-BREAK SPACE}",
             id="NARROW NO-BREAK SPACE, just above RIGHT-TO-LEFT OVERRIDE",
         ),
