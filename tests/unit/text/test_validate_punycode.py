@@ -71,7 +71,7 @@ def test_validate_text_should_accept_clean_punycode_labels(
         ),
     ],
 )
-def test_validate_text_should_detect_payloads_hidden_in_punycode_labels(
+def test_validate_text_should_detect_characters_hidden_in_punycode_labels(
     text: str, index: int, char: str, error: str
 ) -> None:
     expected = Left(
