@@ -6,6 +6,7 @@ from patdown.core.decoded_text import DecodedLabel, DecodedText
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
+from patdown.core.text.encoding_based.bidi_rule import find_bidi_rule_break
 
 # A punycode label ("xn--" then ASCII) is how a domain name carries Unicode
 # through DNS. The browser shows the decoded text, so "xn--pypal-4ve" displays
@@ -23,7 +24,9 @@ from patdown.core.scan_hit import ScanHit
 # changes. The deviation characters (sharp s, final sigma, and the two joiners
 # even in context) make one label name two domains: a transitional resolver
 # (UTS #46) maps the sharp s to "ss" and the final sigma to a sigma, and drops
-# the joiners. Its hit names the first such character.
+# the joiners. Its hit names the first such character. So is a right-to-left
+# label that breaks the Bidi Rule, see bidi_rule.py; its hit names the first
+# character that breaks it.
 # This keeps every character the caller's allow flags can let through out of
 # decoded labels.
 PUNYCODE_LABEL_RE = regex.compile(r"(?<![\w-])[xX][nN]--[a-zA-Z0-9-]*")
@@ -80,6 +83,9 @@ def decode_label(label: str, index: int) -> Either[ScanHit, str]:
     forbidden = FORBIDDEN_IN_A_LABEL_RE.search(decoded)
     if forbidden:
         return Left(value=ScanHit.of(index, forbidden.group()))
+    bidi_rule_break = find_bidi_rule_break(decoded)
+    if bidi_rule_break:
+        return Left(value=ScanHit.of(index, bidi_rule_break))
     return Right(value=decoded)
 
 

@@ -62,6 +62,72 @@ def test_decode_punycode_should_accept_text_without_labels_unchanged(text: str) 
             (DecodedLabel(original=range(12), decoded=range(5)),),
             id="xn--kxae4bpq decodes to Greek with a medial sigma",
         ),
+        pytest.param(
+            "xn--5db1ce",
+            "שבת",
+            (DecodedLabel(original=range(10), decoded=range(3)),),
+            id="xn--5db1ce decodes to Hebrew: right-to-left from start to end",
+        ),
+        pytest.param(
+            "xn--1-1hc5ef",
+            "שבת1",
+            (DecodedLabel(original=range(12), decoded=range(4)),),
+            id="xn--1-1hc5ef: a right-to-left label may end on a European digit",
+        ),
+        pytest.param(
+            "xn--5db1ce09b",
+            "שבת\N{ARABIC-INDIC DIGIT ONE}",
+            (DecodedLabel(original=range(13), decoded=range(4)),),
+            id="xn--5db1ce09b: a right-to-left label may end on an Arabic-Indic digit",
+        ),
+        pytest.param(
+            "xn--mgbbop3h",
+            "مرحبا",
+            (DecodedLabel(original=range(12), decoded=range(5)),),
+            id="xn--mgbbop3h decodes to Arabic",
+        ),
+        pytest.param(
+            "xn--mgbbop3htb",
+            "مرحباً",
+            (DecodedLabel(original=range(14), decoded=range(6)),),
+            id="xn--mgbbop3htb: a mark may follow the last letter",
+        ),
+        pytest.param(
+            "xn----1hct1a6ccf",
+            "שבת-שמח",
+            (DecodedLabel(original=range(16), decoded=range(7)),),
+            id="xn----1hct1a6ccf: a hyphen inside a right-to-left label",
+        ),
+        pytest.param(
+            "xn--1abc-3ra",
+            "1abc\N{LATIN SMALL LETTER U WITH DIAERESIS}",
+            (DecodedLabel(original=range(12), decoded=range(5)),),
+            id="xn--1abc-3ra: left-to-right labels are not checked",
+        ),
+        pytest.param(
+            "xn--ufb7cbbc0ad1ae8qf",
+            "مرحبا\N{ARABIC COMMA}مرحبا",
+            (DecodedLabel(original=range(21), decoded=range(11)),),
+            id="xn--ufb7cbbc0ad1ae8qf: an ARABIC COMMA (CS) inside a right-to-left label",
+        ),
+        pytest.param(
+            "xn--1-ymcctt3j7k",
+            "مرحبا\N{ARABIC PERCENT SIGN}1",
+            (DecodedLabel(original=range(16), decoded=range(7)),),
+            id="xn--1-ymcctt3j7k: an ARABIC PERCENT SIGN (ET) inside a right-to-left label",
+        ),
+        pytest.param(
+            "xn--wfb3cbbc0ad1ae8qf",
+            "مرحبا\N{ARABIC POETIC VERSE SIGN}مرحبا",
+            (DecodedLabel(original=range(21), decoded=range(11)),),
+            id="xn--wfb3cbbc0ad1ae8qf: an ARABIC POETIC VERSE SIGN (ON) in a right-to-left label",
+        ),
+        pytest.param(
+            "xn--a53ybcg",
+            "שב\N{PADDING CHARACTER}ת",
+            (DecodedLabel(original=range(11), decoded=range(4)),),
+            id="xn--a53ybcg: a C1 control (BN) passes the Bidi Rule, the control check takes it",
+        ),
     ],
 )
 def test_decode_punycode_should_accept_labels_decoded_where_they_are(
@@ -217,6 +283,51 @@ def test_decode_punycode_should_detect_labels_that_decode_to_fullwidth_or_math_l
     ],
 )
 def test_decode_punycode_should_detect_labels_that_decode_to_deviation_characters(
+    text: str, char: str
+) -> None:
+    expected = DecodedText(
+        original=text,
+        text=text,
+        labels=(),
+        broken_labels=(ScanHit(index=0, char=char, codepoint=f"U+{ord(char):04X}"),),
+    )
+    result = decode_punycode(text)
+    assert_that(result, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("text", "char"),
+    [
+        pytest.param("xn--abc-tpe3jh", "a", id="xn--abc-tpe3jh: Hebrew, then Latin letters"),
+        pytest.param(
+            "xn--abc-nzee3a1a3n", "a", id="xn--abc-nzee3a1a3n: Arabic, then Latin letters"
+        ),
+        pytest.param(
+            "xn--5db1ce738x",
+            "\N{EM SPACE}",
+            id="xn--5db1ce738x: an EM SPACE inside a right-to-left label",
+        ),
+        pytest.param(
+            "xn--abc-wpe3jh",
+            "\N{HEBREW LETTER SHIN}",
+            id="xn--abc-wpe3jh: Latin letters, then Hebrew",
+        ),
+        pytest.param("xn--1-2hc5ef", "1", id="xn--1-2hc5ef: a European digit, then Hebrew"),
+        pytest.param(
+            "xn--9hbcd", "\N{ARABIC-INDIC DIGIT ONE}", id="xn--9hbcd: Arabic-Indic digits only"
+        ),
+        pytest.param("xn----1hc5ef", "-", id="xn----1hc5ef: Hebrew ending on a hyphen"),
+        pytest.param(
+            "xn--123-nzee3a1a3n8j",
+            "\N{ARABIC-INDIC DIGIT ONE}",
+            id="xn--123-nzee3a1a3n8j: European, then Arabic-Indic digits",
+        ),
+        pytest.param(
+            "xn--1-ymcctt3jqi", "1", id="xn--1-ymcctt3jqi: Arabic-Indic, then European digits"
+        ),
+    ],
+)
+def test_decode_punycode_should_detect_right_to_left_labels_that_break_the_bidi_rule(
     text: str, char: str
 ) -> None:
     expected = DecodedText(
