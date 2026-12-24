@@ -4,7 +4,7 @@ from functools import cache
 import regex
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Invisible characters are Unicode's default ignorable code points, the format
 # characters, and the Braille blank, a symbol: they render as nothing, so they
@@ -64,6 +64,6 @@ def scan_for_invisible_character_smuggling(
     text: str, allow: AllowLegitimateInvisibleCharacters
 ) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), text[match.start()])
+        create_scan_hit(match.start(), text[match.start()])
         for match in invisible_character_re(allow).finditer(text)
     ]

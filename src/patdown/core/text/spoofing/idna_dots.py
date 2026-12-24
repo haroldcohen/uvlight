@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # IDNA (UTS 46) turns three dots into the full stop that separates domain
 # labels: the ideographic full stop, the fullwidth full stop and the halfwidth
@@ -17,4 +17,6 @@ IDNA_DOT_RE = regex.compile(
 
 
 def scan_for_idna_dot_homoglyphs(text: str) -> list[ScanHit]:
-    return [ScanHit.of(match.start(), text[match.start()]) for match in IDNA_DOT_RE.finditer(text)]
+    return [
+        create_scan_hit(match.start(), text[match.start()]) for match in IDNA_DOT_RE.finditer(text)
+    ]

@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Tag characters (U+E0000-U+E007F) are an invisible copy of ASCII. Their only
 # legitimate use is the three subdivision flags that exist: black flag, tags
@@ -16,6 +16,6 @@ SMUGGLED_TAG_CHARACTER_RE = regex.compile(
 
 def scan_for_tag_character_smuggling(text: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), text[match.start()])
+        create_scan_hit(match.start(), text[match.start()])
         for match in SMUGGLED_TAG_CHARACTER_RE.finditer(text)
     ]

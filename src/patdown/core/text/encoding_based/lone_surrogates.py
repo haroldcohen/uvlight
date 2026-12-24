@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Surrogates (U+D800-DFFF) are UTF-16 code units, not characters. A Python
 # str holds them only from broken input: a JSON "\ud800" escape, or bytes that
@@ -12,5 +12,6 @@ LONE_SURROGATE_RE = regex.compile(r"\p{Cs}")
 
 def scan_for_lone_surrogates(text: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), text[match.start()]) for match in LONE_SURROGATE_RE.finditer(text)
+        create_scan_hit(match.start(), text[match.start()])
+        for match in LONE_SURROGATE_RE.finditer(text)
     ]

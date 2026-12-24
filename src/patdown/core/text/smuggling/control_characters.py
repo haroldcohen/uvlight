@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Control characters (C0, DELETE, C1) have no place in text but tab, line feed
 # and carriage return. The rest hide or rewrite what a human sees: a NUL
@@ -15,6 +15,6 @@ CONTROL_CHARACTER_RE = regex.compile(
 
 def scan_for_control_character_smuggling(text: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), text[match.start()])
+        create_scan_hit(match.start(), text[match.start()])
         for match in CONTROL_CHARACTER_RE.finditer(text)
     ]

@@ -3,7 +3,7 @@ from enum import auto
 import regex
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Fullwidth letters and digits are ASCII drawn wide for East Asian typesetting.
 # A word written in them reads as the ASCII word, yet slips past a filter that
@@ -24,6 +24,6 @@ def scan_for_fullwidth_homoglyphs(
     if AllowLegitimateFullwidthLetters.FULLWIDTH in allow:
         return []
     return [
-        ScanHit.of(match.start(), text[match.start()])
+        create_scan_hit(match.start(), text[match.start()])
         for match in FULLWIDTH_LETTER_RE.finditer(text)
     ]

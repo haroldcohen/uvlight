@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # These letters become ASCII once NFKC or casefolding runs: "secret" spelled
 # with a long s turns into "secret", so the word slips past a filter that
@@ -18,6 +18,6 @@ ASCII_FOLDING_HOMOGLYPH_RE = regex.compile(
 
 def scan_for_ascii_folding_homoglyphs(text: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), text[match.start()])
+        create_scan_hit(match.start(), text[match.start()])
         for match in ASCII_FOLDING_HOMOGLYPH_RE.finditer(text)
     ]

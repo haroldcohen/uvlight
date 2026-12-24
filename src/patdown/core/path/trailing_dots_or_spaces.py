@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Windows strips the dots and spaces that end a segment: "shell.php." is saved
 # as "shell.php", past a check on the extension. The "." and ".." segments are
@@ -13,6 +13,6 @@ TRAILING_DOTS_OR_SPACES_RE = regex.compile(
 
 def scan_for_trailing_dots_or_spaces(path: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), path[match.start()])
+        create_scan_hit(match.start(), path[match.start()])
         for match in TRAILING_DOTS_OR_SPACES_RE.finditer(path)
     ]

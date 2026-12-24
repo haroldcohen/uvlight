@@ -5,7 +5,7 @@ import regex
 from patdown.core.decoded_text import DecodedLabel, DecodedText
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 from patdown.core.text.encoding_based.bidi_rule import find_bidi_rule_break
 
 # A punycode label ("xn--" then ASCII) is how a domain name carries Unicode
@@ -51,7 +51,7 @@ def decode_punycode(text: str) -> DecodedText:
             continue
         inner = decode_punycode(decoded.value)
         if inner.broken_labels:
-            broken_labels.append(ScanHit.of(index, text[index]))
+            broken_labels.append(create_scan_hit(index, text[index]))
             continue
         parts.append(text[end:index])
         start = sum(map(len, parts))
@@ -75,17 +75,17 @@ def decode_punycode(text: str) -> DecodedText:
 def decode_label(label: str, index: int) -> Either[ScanHit, str]:
     capital = CAPITAL_RE.search(label)
     if capital:
-        return Left(value=ScanHit.of(index, capital.group()))
+        return Left(value=create_scan_hit(index, capital.group()))
     try:
         decoded = label[4:].encode().decode("punycode")
     except UnicodeError:
-        return Left(value=ScanHit.of(index, label[0]))
+        return Left(value=create_scan_hit(index, label[0]))
     forbidden = FORBIDDEN_IN_A_LABEL_RE.search(decoded)
     if forbidden:
-        return Left(value=ScanHit.of(index, forbidden.group()))
+        return Left(value=create_scan_hit(index, forbidden.group()))
     bidi_rule_break = find_bidi_rule_break(decoded)
     if bidi_rule_break:
-        return Left(value=ScanHit.of(index, bidi_rule_break))
+        return Left(value=create_scan_hit(index, bidi_rule_break))
     return Right(value=decoded)
 
 

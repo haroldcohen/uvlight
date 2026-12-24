@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # On NTFS a colon after a name opens a hidden stream of that file or folder:
 # "q1.pdf:evil.exe" and "q1.pdf::$DATA" slip past a check on the extension.
@@ -12,6 +12,6 @@ ALTERNATE_DATA_STREAM_RE = regex.compile(r"(?<!^(?:[/\\]{2}[?.][/\\])?[a-zA-Z]|^
 
 def scan_for_alternate_data_streams(path: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), path[match.start()])
+        create_scan_hit(match.start(), path[match.start()])
         for match in ALTERNATE_DATA_STREAM_RE.finditer(path)
     ]

@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Windows gives a long name an 8.3 short name, such as "PROGRA~1" for
 # "Program Files", and opens the file under either: "WEB~1.CON" can reach
@@ -15,5 +15,6 @@ SHORT_NAME_RE = regex.compile(
 
 def scan_for_short_names(path: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), path[match.start()]) for match in SHORT_NAME_RE.finditer(path)
+        create_scan_hit(match.start(), path[match.start()])
+        for match in SHORT_NAME_RE.finditer(path)
     ]

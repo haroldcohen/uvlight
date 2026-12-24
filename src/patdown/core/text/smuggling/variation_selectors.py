@@ -4,7 +4,7 @@ from functools import cache
 import regex
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # A legitimate sequence carries one variation selector. Ideographic variation
 # selectors (U+E0100-U+E01EF) only follow Han ideographs. Mongolian free
@@ -37,6 +37,6 @@ def scan_for_variation_selector_smuggling(
     text: str, allow: AllowLegitimateVariationSelectors
 ) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), text[match.start()])
+        create_scan_hit(match.start(), text[match.start()])
         for match in variation_selector_re(allow).finditer(text)
     ]

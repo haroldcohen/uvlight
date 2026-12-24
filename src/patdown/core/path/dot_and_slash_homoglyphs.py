@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # NFKC folds these into a real ".", "..", "/" or "\": a path that passes a
 # check for ".." can climb to the parent folder once a later step normalizes
@@ -14,6 +14,6 @@ DOT_AND_SLASH_HOMOGLYPH_RE = regex.compile(
 
 def scan_for_dot_and_slash_homoglyphs(path: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), path[match.start()])
+        create_scan_hit(match.start(), path[match.start()])
         for match in DOT_AND_SLASH_HOMOGLYPH_RE.finditer(path)
     ]

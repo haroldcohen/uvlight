@@ -2,7 +2,7 @@ import unicodedata
 
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Combining marks of different classes render the same in any order, but NFC
 # sorts them by class. So "e" + acute + dot below looks like "e" + dot below +
@@ -22,6 +22,6 @@ def scan_for_misordered_combining_marks(text: str) -> list[ScanHit]:
         if mark_class == 0:
             base = char
         elif mark_class < previous_class and not HEBREW_OR_ARABIC_LETTER_RE.match(base):
-            hits.append(ScanHit.of(index, char))
+            hits.append(create_scan_hit(index, char))
         previous_class = mark_class
     return hits

@@ -1,6 +1,6 @@
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Windows opens a device, not a file, for a segment named after one, in any
 # case, even with an extension or spaces after it: "reports/nul.txt" is the
@@ -16,6 +16,6 @@ RESERVED_DEVICE_NAME_RE = regex.compile(
 
 def scan_for_reserved_device_names(path: str) -> list[ScanHit]:
     return [
-        ScanHit.of(match.start(), path[match.start()])
+        create_scan_hit(match.start(), path[match.start()])
         for match in RESERVED_DEVICE_NAME_RE.finditer(path)
     ]

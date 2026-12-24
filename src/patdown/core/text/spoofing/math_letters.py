@@ -3,7 +3,7 @@ from enum import auto
 import regex
 
 from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # Math letters and digits are letters drawn in a font: bold, italic, script,
 # double-struck, monospace. A word written in them reads as the plain word, yet
@@ -22,5 +22,6 @@ def scan_for_math_letter_homoglyphs(text: str, allow: AllowLegitimateMathLetters
     if AllowLegitimateMathLetters.MATH in allow:
         return []
     return [
-        ScanHit.of(match.start(), text[match.start()]) for match in MATH_LETTER_RE.finditer(text)
+        create_scan_hit(match.start(), text[match.start()])
+        for match in MATH_LETTER_RE.finditer(text)
     ]

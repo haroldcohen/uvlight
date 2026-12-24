@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import regex
 
-from patdown.core.scan_hit import ScanHit
+from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # A server or a library may percent-decode a path after it was checked, so
 # "%2e%2e%2f" climbs to the parent folder like "../". The path is decoded
@@ -31,7 +31,9 @@ class DecodedPath:
         on the same character count once.
         """
         origins = (self.origins[hit.index] for hit in hits)
-        return list(dict.fromkeys(ScanHit.of(index, self.original[index]) for index in origins))
+        return list(
+            dict.fromkeys(create_scan_hit(index, self.original[index]) for index in origins)
+        )
 
 
 def decode_percent_encoding(path: str) -> DecodedPath:
@@ -67,7 +69,7 @@ def decode_escapes_once(text: str) -> tuple[str, list[int], list[ScanHit]]:
         try:
             decoded = bytes.fromhex(match.group().replace("%", "")).decode("utf-8")
         except UnicodeDecodeError:
-            malformed.append(ScanHit.of(match.start(), "%"))
+            malformed.append(create_scan_hit(match.start(), "%"))
             parts.append(match.group())
             origins.extend(range(match.start(), match.end()))
         else:
