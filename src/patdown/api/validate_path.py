@@ -5,7 +5,7 @@ from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.path.alternate_data_streams import scan_for_alternate_data_streams
 from patdown.core.path.dot_and_slash_homoglyphs import scan_for_dot_and_slash_homoglyphs
-from patdown.core.path.percent_encoding import decode_percent_encoding
+from patdown.core.path.percent_encoding import decode_percent_encoding, move_hits_to_original
 from patdown.core.path.reserved_device_names import scan_for_reserved_device_names
 from patdown.core.path.rooted import scan_for_rooted_path
 from patdown.core.path.short_names import scan_for_short_names
@@ -90,7 +90,7 @@ def validate_path(path: str) -> Either[list[InjectionError], str]:
     for scan, attack in scanners:
         hits = scan(decoded.text)
         if hits:
-            errors.append(InjectionError(attack, hits=decoded.hits_in_original(hits)))
+            errors.append(InjectionError(attack, hits=move_hits_to_original(decoded, hits)))
     if errors:
         return Left(value=errors)
     return Right(value=path)

@@ -24,16 +24,15 @@ class DecodedPath:
     origins: tuple[int, ...]  # for each character of `text`, its index in `original`
     malformed: tuple[ScanHit, ...]  # runs of escapes that are not UTF-8, left as they are
 
-    def hits_in_original(self, hits: Iterable[ScanHit]) -> list[ScanHit]:
-        """The hits found in `text`, moved to the characters of `original` they come from.
 
-        A hit inside a decoded run lands on the run's first "%"; hits that land
-        on the same character count once.
-        """
-        origins = (self.origins[hit.index] for hit in hits)
-        return list(
-            dict.fromkeys(create_scan_hit(index, self.original[index]) for index in origins)
-        )
+def move_hits_to_original(decoded: DecodedPath, hits: Iterable[ScanHit]) -> list[ScanHit]:
+    """The hits found in `decoded.text`, moved to the `decoded.original` characters they come from.
+
+    A hit inside a decoded run lands on the run's first "%"; hits that land
+    on the same character count once.
+    """
+    origins = (decoded.origins[hit.index] for hit in hits)
+    return list(dict.fromkeys(create_scan_hit(index, decoded.original[index]) for index in origins))
 
 
 def decode_percent_encoding(path: str) -> DecodedPath:
@@ -45,7 +44,7 @@ def decode_percent_encoding(path: str) -> DecodedPath:
             text=text,
             origins=tuple(decoded.origins[index] for index in origins),
             malformed=tuple(
-                dict.fromkeys(decoded.malformed + tuple(decoded.hits_in_original(malformed)))
+                dict.fromkeys(decoded.malformed + tuple(move_hits_to_original(decoded, malformed)))
             ),
         )
         if text == decoded.text:
