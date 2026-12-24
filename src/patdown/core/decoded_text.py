@@ -20,14 +20,16 @@ class DecodedText:
     labels: tuple[DecodedLabel, ...]
     broken_labels: tuple[ScanHit, ...] = ()  # labels that could not be decoded, left as they are
 
-    def label_at(self, index: int) -> DecodedLabel | None:
-        """The label whose decoded text holds `index` of `text`, if any."""
-        return next((label for label in self.labels if index in label.decoded), None)
 
-    def original_index(self, index: int) -> int:
-        """Where `index` of `text`, outside every label, sits in the original text."""
-        return index + sum(
-            len(label.original) - len(label.decoded)
-            for label in self.labels
-            if label.decoded.stop <= index
-        )
+def find_label_at(decoded: DecodedText, index: int) -> DecodedLabel | None:
+    """The label whose decoded text holds `index` of `decoded.text`, if any."""
+    return next((label for label in decoded.labels if index in label.decoded), None)
+
+
+def find_original_index(decoded: DecodedText, index: int) -> int:
+    """Where `index` of `decoded.text`, outside every label, sits in the original text."""
+    return index + sum(
+        len(label.original) - len(label.decoded)
+        for label in decoded.labels
+        if label.decoded.stop <= index
+    )

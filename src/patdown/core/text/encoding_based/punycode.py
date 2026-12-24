@@ -2,7 +2,12 @@ from dataclasses import replace
 
 import regex
 
-from patdown.core.decoded_text import DecodedLabel, DecodedText
+from patdown.core.decoded_text import (
+    DecodedLabel,
+    DecodedText,
+    find_label_at,
+    find_original_index,
+)
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit, create_scan_hit
@@ -98,11 +103,11 @@ def locate_in_original_text(error: InjectionError, decoded: DecodedText) -> list
     outside: list[ScanHit] = []
     inside: list[ScanHit] = []
     for hit in error.hits:
-        label = decoded.label_at(hit.index)
+        label = find_label_at(decoded, hit.index)
         if label:
             inside.append(replace(hit, index=label.original.start))
         else:
-            outside.append(replace(hit, index=decoded.original_index(hit.index)))
+            outside.append(replace(hit, index=find_original_index(decoded, hit.index)))
     errors: list[InjectionError] = []
     if outside:
         errors.append(InjectionError(error.error, hits=outside))
