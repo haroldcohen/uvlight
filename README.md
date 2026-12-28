@@ -63,3 +63,9 @@ uv run ruff format .    # format
 uv run mypy             # type-check (strict)
 pre-commit install      # enable git hooks
 ```
+
+## License
+
+[Apache License 2.0](LICENSE). If you redistribute Patdown, keep the [NOTICE](NOTICE)
+file. Forks may not use the name "patdown" in a way that suggests they are Patdown or
+endorsed by it.
