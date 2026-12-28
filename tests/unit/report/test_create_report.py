@@ -3,6 +3,7 @@ from hamcrest import assert_that, equal_to
 
 from patdown import InjectionError
 from patdown.api.create_report import create_report
+from patdown.core.report import Report
 from patdown.core.scan_hit import create_scan_hit
 
 
@@ -125,3 +126,44 @@ def test_create_report_should_report_the_line_around_an_indicator(
     before = "".join(segment.text for segment in indicator.before)
     after = "".join(segment.text for segment in indicator.after)
     assert_that((before, indicator.marked.text, after), equal_to(line))
+
+
+def test_create_report_should_report_the_original_character_at_an_encoded_indicator() -> None:
+    text = "go xn--pypal-4ve.invalid"
+    hit = create_scan_hit(3, "\N{CYRILLIC SMALL LETTER A}")
+    errors = [InjectionError("Cyrillic homoglyphs detected in a punycode label", hits=[hit])]
+
+    report = create_report(text, errors)
+
+    [attack_pattern] = report.attack_patterns
+    [indicator] = attack_pattern.indicators
+    assert_that((indicator.marked.text, indicator.codepoint), equal_to(("x", "U+0430")))
+
+
+def test_create_report_should_report_every_indicator_in_the_order_of_the_errors() -> None:
+    text = "b\N{RIGHT-TO-LEFT OVERRIDE}\N{CYRILLIC SMALL LETTER A}\N{CYRILLIC SMALL LETTER IE}"
+    errors = [
+        InjectionError(
+            "Cyrillic homoglyphs detected",
+            hits=[create_scan_hit(2, text[2]), create_scan_hit(3, text[3])],
+        ),
+        InjectionError("Bidi spoofing detected", hits=[create_scan_hit(1, text[1])]),
+    ]
+
+    report = create_report(text, errors)
+
+    reported = [
+        (attack_pattern.name, [indicator.codepoint for indicator in attack_pattern.indicators])
+        for attack_pattern in report.attack_patterns
+    ]
+    expected = [
+        ("Cyrillic homoglyphs detected", ["U+0430", "U+0435"]),
+        ("Bidi spoofing detected", ["U+202E"]),
+    ]
+    assert_that(reported, equal_to(expected))
+
+
+def test_create_report_should_report_no_attack_patterns_for_clean_input() -> None:
+    report = create_report("Hello", [])
+
+    assert_that(report, equal_to(Report(attack_patterns=[])))
