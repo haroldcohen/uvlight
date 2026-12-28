@@ -42,3 +42,22 @@ def test_create_report_should_report_the_name_of_an_attack_pattern(name: str) ->
 
     [attack_pattern] = report.attack_patterns
     assert_that(attack_pattern.name, equal_to(name))
+
+
+@pytest.mark.parametrize(
+    ("char", "codepoint"),
+    [
+        pytest.param("\N{CYRILLIC SMALL LETTER A}", "U+0430", id="four-digits"),
+        pytest.param("\N{TAG LATIN SMALL LETTER A}", "U+E0061", id="five-digits"),
+    ],
+)
+def test_create_report_should_report_the_code_point_of_an_indicator(
+    char: str, codepoint: str
+) -> None:
+    errors = [InjectionError("Attack detected", hits=[create_scan_hit(0, char)])]
+
+    report = create_report(char, errors)
+
+    [attack_pattern] = report.attack_patterns
+    [indicator] = attack_pattern.indicators
+    assert_that(indicator.codepoint, equal_to(codepoint))

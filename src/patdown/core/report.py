@@ -5,6 +5,7 @@ from dataclasses import dataclass
 class Indicator:
     line: int  # from 1
     column: int  # from 1
+    codepoint: str
 
 
 @dataclass(frozen=True)

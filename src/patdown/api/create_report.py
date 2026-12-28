@@ -21,4 +21,5 @@ def _create_indicator(text: str, hit: ScanHit) -> Indicator:
     return Indicator(
         line=text.count("\n", 0, hit.index) + 1,
         column=hit.index - line_start + 1,
+        codepoint=hit.codepoint,
     )
