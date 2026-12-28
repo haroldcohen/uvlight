@@ -1,7 +1,7 @@
 <h1 align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/patdown-logo-light.svg">
-    <img src="docs/assets/patdown-logo.svg" alt="patdown" width="480">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/haroldcohen/patdown/main/docs/assets/patdown-logo.svg">
+    <img src="https://raw.githubusercontent.com/haroldcohen/patdown/main/docs/assets/patdown-logo-light.svg" alt="patdown" width="480">
   </picture>
 </h1>
 
@@ -66,6 +66,6 @@ pre-commit install      # enable git hooks
 
 ## License
 
-[Apache License 2.0](LICENSE). If you redistribute Patdown, keep the [NOTICE](NOTICE)
+[Apache License 2.0](https://github.com/haroldcohen/patdown/blob/main/LICENSE). If you redistribute Patdown, keep the [NOTICE](https://github.com/haroldcohen/patdown/blob/main/NOTICE)
 file. Forks may not use the name "patdown" in a way that suggests they are Patdown or
 endorsed by it.
