@@ -1,6 +1,6 @@
 [project]
 name = "patdown"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Fast detection of Unicode and text spoofing."
 readme = "README.md"
 requires-python = ">=3.15"
@@ -43,6 +43,9 @@ default-groups = ["dev", "testing"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/patdown/__init__.py"
 
 [tool.hatch.build.targets.sdist]
 only-include = ["src", "tests", "README.md", "LICENSE", "NOTICE"]
