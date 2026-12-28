@@ -140,8 +140,6 @@ def _find_errors_in_decoded_text(
     ]
     errors: list[InjectionError] = []
     for scan, attack in scanners:
-        hits = scan(decoded.text)
-        if hits:
-            error = InjectionError(attack, hits=hits)
-            errors.extend(locate_in_original_text(error, unescaped, decoded))
+        error = InjectionError(attack, hits=scan(decoded.text))
+        errors.extend(locate_in_original_text(error, unescaped, decoded))
     return errors
