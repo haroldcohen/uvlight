@@ -1,4 +1,4 @@
-"""patdown: fast detection of Unicode and text spoofing."""
+"""patdown: detect spoofing, smuggling and path attacks hidden in text."""
 
 from patdown.api.validate import validate
 from patdown.core.detection.allow_legitimate_characters import AllowLegitimateCharacters
