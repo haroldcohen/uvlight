@@ -82,3 +82,46 @@ def test_create_report_should_report_the_character_name_of_an_indicator(
     [attack_pattern] = report.attack_patterns
     [indicator] = attack_pattern.indicators
     assert_that(indicator.character_name, equal_to(character_name))
+
+
+@pytest.mark.parametrize(
+    ("text", "index", "line"),
+    [
+        pytest.param(
+            "Pay p\N{CYRILLIC SMALL LETTER A}ypal now",
+            5,
+            ("Pay p", "\N{CYRILLIC SMALL LETTER A}", "ypal now"),
+            id="only-line",
+        ),
+        pytest.param(
+            "Hello\nPay p\N{CYRILLIC SMALL LETTER A}ypal\nBye",
+            11,
+            ("Pay p", "\N{CYRILLIC SMALL LETTER A}", "ypal"),
+            id="between-two-other-lines",
+        ),
+        pytest.param(
+            "Hello\r\nPay p\N{CYRILLIC SMALL LETTER A}ypal\r\nBye",
+            12,
+            ("Pay p", "\N{CYRILLIC SMALL LETTER A}", "ypal"),
+            id="between-windows-line-breaks",
+        ),
+        pytest.param(
+            "Hello\rp\N{CYRILLIC SMALL LETTER A}y\r",
+            7,
+            ("Hello\rp", "\N{CYRILLIC SMALL LETTER A}", "y\r"),
+            id="lone-carriage-returns-stay-in-the-line",
+        ),
+    ],
+)
+def test_create_report_should_report_the_line_around_an_indicator(
+    text: str, index: int, line: tuple[str, str, str]
+) -> None:
+    errors = [InjectionError("Attack detected", hits=[create_scan_hit(index, text[index])])]
+
+    report = create_report(text, errors)
+
+    [attack_pattern] = report.attack_patterns
+    [indicator] = attack_pattern.indicators
+    before = "".join(segment.text for segment in indicator.before)
+    after = "".join(segment.text for segment in indicator.after)
+    assert_that((before, indicator.marked.text, after), equal_to(line))
