@@ -13,6 +13,7 @@ from patdown.core.scan_hit import create_scan_hit
         pytest.param("\N{CYRILLIC SMALL LETTER A}pple", 0, 1, 1, id="first-character"),
         pytest.param("Pay p\N{CYRILLIC SMALL LETTER A}ypal now", 5, 1, 6, id="middle-of-the-line"),
         pytest.param("Hello\nPay p\N{CYRILLIC SMALL LETTER A}ypal", 11, 2, 6, id="second-line"),
+        pytest.param("\n\N{CYRILLIC SMALL LETTER A}", 1, 2, 1, id="after-an-empty-first-line"),
     ],
 )
 def test_create_report_should_report_the_line_and_column_of_an_indicator(
