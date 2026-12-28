@@ -6,6 +6,7 @@ class Indicator:
     line: int  # from 1
     column: int  # from 1
     codepoint: str
+    character_name: str | None  # None when Unicode gives no name, as for ESC
 
 
 @dataclass(frozen=True)

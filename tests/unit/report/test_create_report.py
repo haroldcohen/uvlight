@@ -61,3 +61,24 @@ def test_create_report_should_report_the_code_point_of_an_indicator(
     [attack_pattern] = report.attack_patterns
     [indicator] = attack_pattern.indicators
     assert_that(indicator.codepoint, equal_to(codepoint))
+
+
+@pytest.mark.parametrize(
+    ("char", "character_name"),
+    [
+        pytest.param("\N{CYRILLIC SMALL LETTER A}", "CYRILLIC SMALL LETTER A", id="letter"),
+        pytest.param("\N{RIGHT-TO-LEFT OVERRIDE}", "RIGHT-TO-LEFT OVERRIDE", id="bidi-control"),
+        pytest.param("\N{ESCAPE}", None, id="control-character-without-a-name"),
+        pytest.param("\ud800", None, id="lone-surrogate-without-a-name"),
+    ],
+)
+def test_create_report_should_report_the_character_name_of_an_indicator(
+    char: str, character_name: str | None
+) -> None:
+    errors = [InjectionError("Attack detected", hits=[create_scan_hit(0, char)])]
+
+    report = create_report(char, errors)
+
+    [attack_pattern] = report.attack_patterns
+    [indicator] = attack_pattern.indicators
+    assert_that(indicator.character_name, equal_to(character_name))
