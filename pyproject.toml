@@ -19,6 +19,9 @@ dependencies = [
     "regex>=2026.12.10",
 ]
 
+[project.scripts]
+patdown = "patdown.entrypoints.cli:main"
+
 [tool.poetry]
 packages = [{include = "patdown", from = "src"}]
 
