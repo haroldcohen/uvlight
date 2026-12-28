@@ -5,11 +5,53 @@
   </picture>
 </h1>
 
-Fast detection of Unicode and text spoofing:
-homoglyphs and mixed scripts (e.g. Cyrillic lookalikes), punycode, bidi overrides,
-invisible characters, and more.
+Detects attacks hidden in text:
 
-Usable as a library, a CLI, and middleware.
+- **Spoofing:** homoglyphs (Cyrillic, fullwidth, math letters), bidi controls.
+- **Smuggling:** invisible characters, tag characters, variation selectors, control characters.
+- **Encoding:** punycode and percent-encoding are decoded, and what they hide is checked too.
+- **Resolution:** path traversal, rooted paths, Windows device names, NTFS streams.
+
+## Library
+
+```python
+from patdown import AllowLegitimateColons, Left, Right, validate
+
+match validate("../../etc/passwd"):
+    case Right(value=text):
+        print("clean:", text)
+    case Left(value=errors):
+        for error in errors:
+            print(error.error, [hit.index for hit in error.hits])
+# Path traversal detected [0, 3]
+```
+
+`validate` checks for every attack, so ordinary text can be rejected: a colon can open an NTFS
+stream, and Windows strips a trailing dot. Allowing flags let legitimate characters through:
+
+```python
+validate("Note: call me back")  # Left: NTFS alternate data stream detected
+validate("Note: call me back", allow={AllowLegitimateColons.COLON})  # Right
+```
+
+## Command line
+
+```console
+$ patdown check "../notes"
+1 attack pattern, 1 indicator
+
+Path traversal detected
+  1:1  U+002E  FULL STOP
+       ../notes
+       ^
+$ echo "some text" | patdown check -
+No attack patterns found.
+$ patdown check --allow colons --allow trailing-dots-and-spaces "Note: see you tomorrow."
+No attack patterns found.
+```
+
+It exits with 0 when the text is clean, 1 when it finds an attack, and 2 on wrong usage.
+`patdown check --help` lists the names `--allow` takes.
 
 ## Development
 
