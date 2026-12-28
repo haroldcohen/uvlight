@@ -13,7 +13,7 @@ LINE_BREAK_RE = regex.compile(r"\r?\n")
 
 
 def create_report(text: str, errors: list[InjectionError]) -> Report:
-    unsafe_indexes = {hit.index for error in errors for hit in error.hits}
+    unsafe_indexes = _find_unsafe_indexes(text, errors)
     return Report(
         attack_patterns=[
             AttackPattern(
@@ -23,6 +23,12 @@ def create_report(text: str, errors: list[InjectionError]) -> Report:
             for error in errors
         ]
     )
+
+
+def _find_unsafe_indexes(text: str, errors: list[InjectionError]) -> set[int]:
+    indicators = {hit.index for error in errors for hit in error.hits}
+    unprintable = {index for index, char in enumerate(text) if not char.isprintable()}
+    return indicators | unprintable
 
 
 def _create_indicator(text: str, hit: ScanHit, unsafe_indexes: set[int]) -> Indicator:

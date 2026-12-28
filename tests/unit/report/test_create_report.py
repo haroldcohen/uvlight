@@ -194,3 +194,28 @@ def test_create_report_should_report_non_ascii_indicators_as_unsafe_to_print() -
             ]
         ),
     )
+
+
+@pytest.mark.parametrize(
+    "char",
+    [
+        pytest.param("\r", id="lone-carriage-return"),
+        pytest.param("\N{ZERO WIDTH JOINER}", id="zero-width-joiner"),
+        pytest.param("\N{RIGHT-TO-LEFT OVERRIDE}", id="bidi-control"),
+        pytest.param("\N{ESCAPE}", id="escape"),
+    ],
+)
+def test_create_report_should_report_unprintable_characters_as_unsafe_to_print(char: str) -> None:
+    text = f"\N{CYRILLIC SMALL LETTER A}b{char}c"
+    errors = [InjectionError("Cyrillic homoglyphs detected", hits=[create_scan_hit(0, text[0])])]
+
+    report = create_report(text, errors)
+
+    [attack_pattern] = report.attack_patterns
+    [indicator] = attack_pattern.indicators
+    expected = [
+        Segment("b", is_safe_to_print=True),
+        Segment(char, is_safe_to_print=False),
+        Segment("c", is_safe_to_print=True),
+    ]
+    assert_that(indicator.after, equal_to(expected))
