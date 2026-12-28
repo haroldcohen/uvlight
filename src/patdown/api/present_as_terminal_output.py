@@ -38,9 +38,9 @@ def _present_attack_pattern(attack_pattern: AttackPattern, position_width: int) 
 def _present_indicator(indicator: Indicator, position_width: int) -> str:
     position = _present_position(indicator).ljust(position_width)
     margin = " " * len(f"  {position}  ")
-    before = _present_segments(indicator.before)
+    before = _present_line_start(indicator)
     marked = _present_segments([indicator.marked])
-    after = _present_segments(indicator.after)
+    after = _present_line_end(indicator)
     return "\n".join(
         [
             f"  {position}  {_present_character(indicator)}",
@@ -58,6 +58,18 @@ def _present_character(indicator: Indicator) -> str:
     if indicator.character_name is None:
         return indicator.codepoint
     return f"{indicator.codepoint}  {indicator.character_name}"
+
+
+def _present_line_start(indicator: Indicator) -> str:
+    if indicator.is_cut_at_start:
+        return f"\N{HORIZONTAL ELLIPSIS}{_present_segments(indicator.before)}"
+    return _present_segments(indicator.before)
+
+
+def _present_line_end(indicator: Indicator) -> str:
+    if indicator.is_cut_at_end:
+        return f"{_present_segments(indicator.after)}\N{HORIZONTAL ELLIPSIS}"
+    return _present_segments(indicator.after)
 
 
 def _present_segments(segments: list[Segment]) -> str:

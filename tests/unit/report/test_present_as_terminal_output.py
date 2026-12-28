@@ -160,3 +160,41 @@ Bidi spoofing detected
         Pay p<U+0430>ypal now<U+202E>
                              ^^^^^^^^"""
     assert_that(output, equal_to(expected))
+
+
+@pytest.mark.parametrize(
+    ("is_cut_at_start", "is_cut_at_end", "expected"),
+    [
+        pytest.param(
+            True,
+            False,
+            ["       \N{HORIZONTAL ELLIPSIS}ab.cd", "          ^"],
+            id="cut-at-the-start",
+        ),
+        pytest.param(
+            False,
+            True,
+            ["       ab.cd\N{HORIZONTAL ELLIPSIS}", "         ^"],
+            id="cut-at-the-end",
+        ),
+    ],
+)
+def test_present_as_terminal_output_should_report_a_cut_line_with_an_ellipsis(
+    is_cut_at_start: bool, is_cut_at_end: bool, expected: list[str]
+) -> None:
+    indicator = Indicator(
+        line=1,
+        column=3,
+        codepoint="U+002E",
+        character_name="FULL STOP",
+        before=[Segment("ab", is_safe_to_print=True)],
+        marked=Segment(".", is_safe_to_print=True),
+        after=[Segment("cd", is_safe_to_print=True)],
+        is_cut_at_start=is_cut_at_start,
+        is_cut_at_end=is_cut_at_end,
+    )
+    report = Report([AttackPattern("Attack detected", [indicator])])
+
+    output = present_as_terminal_output(report)
+
+    assert_that(output.splitlines()[-2:], equal_to(expected))
