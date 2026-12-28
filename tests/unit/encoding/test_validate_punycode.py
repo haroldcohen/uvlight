@@ -11,10 +11,10 @@ from patdown import (
     Left,
     Right,
     ScanHit,
-    validate_text,
+    validate,
 )
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -27,15 +27,15 @@ from patdown import (
         ),
     ],
 )
-def test_validate_text_should_accept_clean_punycode_labels(
+def test_validate_should_accept_clean_punycode_labels(
     text: str,
 ) -> None:
     expected = Right(value=text)
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -71,7 +71,7 @@ def test_validate_text_should_accept_clean_punycode_labels(
         ),
     ],
 )
-def test_validate_text_should_detect_characters_hidden_in_punycode_labels(
+def test_validate_should_detect_characters_hidden_in_punycode_labels(
     text: str, index: int, char: str, error: str
 ) -> None:
     expected = Left(
@@ -82,11 +82,11 @@ def test_validate_text_should_detect_characters_hidden_in_punycode_labels(
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label() -> None:
+def test_validate_should_detect_spoofing_across_the_end_of_a_punycode_label() -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -104,7 +104,7 @@ def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label
             )
         ]
     )
-    result = validate_text(text="xn--80ak6aa92e\N{LATIN SMALL LETTER E WITH ACUTE}")
+    result = validate(text="xn--80ak6aa92e\N{LATIN SMALL LETTER E WITH ACUTE}")
     assert_that(result, equal_to(expected))
 
 
@@ -141,7 +141,7 @@ def test_validate_text_should_detect_spoofing_across_the_end_of_a_punycode_label
         ),
     ],
 )
-def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_are_in_the_text(
+def test_validate_should_detect_attacks_around_a_punycode_label_where_they_are_in_the_text(
     text: str, index: int, char: str, error: str
 ) -> None:
     expected = Left(
@@ -152,7 +152,7 @@ def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
@@ -189,7 +189,7 @@ def test_validate_text_should_detect_attacks_around_a_punycode_label_where_they_
         ),
     ],
 )
-def test_validate_text_should_detect_characters_in_a_decoded_label_even_if_allowed(
+def test_validate_should_detect_characters_in_a_decoded_label_even_if_allowed(
     text: str, allowed: AllowLegitimateCharacters, index: int, char: str
 ) -> None:
     expected = Left(
@@ -200,11 +200,11 @@ def test_validate_text_should_detect_characters_in_a_decoded_label_even_if_allow
             )
         ]
     )
-    result = validate_text(text=text, allow={allowed})
+    result = validate(text=text, allow={allowed})
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_homoglyphs_in_and_out_of_a_punycode_label_apart() -> None:
+def test_validate_should_detect_homoglyphs_in_and_out_of_a_punycode_label_apart() -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -217,11 +217,11 @@ def test_validate_text_should_detect_homoglyphs_in_and_out_of_a_punycode_label_a
             ),
         ]
     )
-    result = validate_text(text="p\N{CYRILLIC SMALL LETTER A}ypal xn--pypal-4ve.invalid")
+    result = validate(text="p\N{CYRILLIC SMALL LETTER A}ypal xn--pypal-4ve.invalid")
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_broken_punycode_labels_and_keep_scanning() -> None:
+def test_validate_should_detect_broken_punycode_labels_and_keep_scanning() -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -237,5 +237,5 @@ def test_validate_text_should_detect_broken_punycode_labels_and_keep_scanning() 
             ),
         ]
     )
-    result = validate_text(text="xn--zz xn--99999a p\N{CYRILLIC SMALL LETTER A}ypal")
+    result = validate(text="xn--zz xn--99999a p\N{CYRILLIC SMALL LETTER A}ypal")
     assert_that(result, equal_to(expected))

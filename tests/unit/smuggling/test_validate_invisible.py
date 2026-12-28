@@ -7,7 +7,7 @@ from patdown import (
     Left,
     Right,
     ScanHit,
-    validate_text,
+    validate,
 )
 
 BOM = "\N{ZERO WIDTH NO-BREAK SPACE}"
@@ -21,7 +21,7 @@ KHAH_WAW_ALEF_HEH_MEEM = (
 )  # with MEEM FARSI YEH in front: "I want"
 
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -86,21 +86,21 @@ KHAH_WAW_ALEF_HEH_MEEM = (
         ),
     ],
 )
-def test_validate_text_should_accept_legitimate_invisible_characters(
+def test_validate_should_accept_legitimate_invisible_characters(
     text: str,
 ) -> None:
     expected = Right(value=text)
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_accept_a_leading_bom_if_allowed() -> None:
+def test_validate_should_accept_a_leading_bom_if_allowed() -> None:
     text = f"{BOM}hello"
-    result = validate_text(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
+    result = validate(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
     assert_that(result, equal_to(Right(value=text)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -184,7 +184,7 @@ def test_validate_text_should_accept_a_leading_bom_if_allowed() -> None:
         ),
     ],
 )
-def test_validate_text_should_detect_invisible_character_smuggling(
+def test_validate_should_detect_invisible_character_smuggling(
     text: str,
     index: int,
 ) -> None:
@@ -197,11 +197,11 @@ def test_validate_text_should_detect_invisible_character_smuggling(
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_every_invisible_character() -> None:
+def test_validate_should_detect_every_invisible_character() -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -213,7 +213,7 @@ def test_validate_text_should_detect_every_invisible_character() -> None:
             )
         ]
     )
-    result = validate_text(text="ig\N{ZERO WIDTH SPACE}n\N{ZERO WIDTH SPACE}ore")
+    result = validate(text="ig\N{ZERO WIDTH SPACE}n\N{ZERO WIDTH SPACE}ore")
     assert_that(result, equal_to(expected))
 
 
@@ -224,7 +224,7 @@ def test_validate_text_should_detect_every_invisible_character() -> None:
         pytest.param(f"{BOM}{BOM}hello", 1, id="second byte order mark: only the first one leads"),
     ],
 )
-def test_validate_text_should_detect_a_bom_after_position_0_even_if_allowed(
+def test_validate_should_detect_a_bom_after_position_0_even_if_allowed(
     text: str,
     index: int,
 ) -> None:
@@ -236,5 +236,5 @@ def test_validate_text_should_detect_a_bom_after_position_0_even_if_allowed(
             )
         ]
     )
-    result = validate_text(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
+    result = validate(text=text, allow={AllowLegitimateInvisibleCharacters.LEADING_BOM})
     assert_that(result, equal_to(expected))

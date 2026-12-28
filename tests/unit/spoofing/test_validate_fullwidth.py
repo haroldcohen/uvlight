@@ -7,7 +7,7 @@ from patdown import (
     Left,
     Right,
     ScanHit,
-    validate_text,
+    validate,
 )
 
 FULLWIDTH_PAYPAL = (
@@ -16,7 +16,7 @@ FULLWIDTH_PAYPAL = (
     "\N{FULLWIDTH LATIN SMALL LETTER A}\N{FULLWIDTH LATIN SMALL LETTER L}"
 )
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -40,8 +40,8 @@ FULLWIDTH_PAYPAL = (
         ),
     ],
 )
-def test_validate_text_should_accept_clean_text(text: str) -> None:
-    result = validate_text(text=text)
+def test_validate_should_accept_clean_text(text: str) -> None:
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
@@ -64,19 +64,19 @@ def test_validate_text_should_accept_clean_text(text: str) -> None:
         ),
     ],
 )
-def test_validate_text_should_accept_neighbours_of_fullwidth_letters(
+def test_validate_should_accept_neighbours_of_fullwidth_letters(
     text: str,
 ) -> None:
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
-def test_validate_text_should_accept_fullwidth_letters_if_allowed() -> None:
-    result = validate_text(text=FULLWIDTH_PAYPAL, allow={AllowLegitimateFullwidthLetters.FULLWIDTH})
+def test_validate_should_accept_fullwidth_letters_if_allowed() -> None:
+    result = validate(text=FULLWIDTH_PAYPAL, allow={AllowLegitimateFullwidthLetters.FULLWIDTH})
     assert_that(result, equal_to(Right(value=FULLWIDTH_PAYPAL)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -94,9 +94,7 @@ def test_validate_text_should_accept_fullwidth_letters_if_allowed() -> None:
         pytest.param("\N{FULLWIDTH LATIN SMALL LETTER Z}", [0], id="FULLWIDTH SMALL Z"),
     ],
 )
-def test_validate_text_should_detect_fullwidth_letters_and_digits(
-    text: str, indexes: list[int]
-) -> None:
+def test_validate_should_detect_fullwidth_letters_and_digits(text: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -108,5 +106,5 @@ def test_validate_text_should_detect_fullwidth_letters_and_digits(
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))

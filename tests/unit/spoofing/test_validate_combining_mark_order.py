@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_text
+from patdown import InjectionError, Left, Right, ScanHit, validate
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -24,14 +24,14 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_text
         pytest.param("مُحَمَّد", id="Arabic Muhammad: shadda before fatha"),
     ],
 )
-def test_validate_text_should_accept_marks_in_order_or_on_hebrew_and_arabic_letters(
+def test_validate_should_accept_marks_in_order_or_on_hebrew_and_arabic_letters(
     text: str,
 ) -> None:
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -63,9 +63,7 @@ def test_validate_text_should_accept_marks_in_order_or_on_hebrew_and_arabic_lett
         ),
     ],
 )
-def test_validate_text_should_detect_misordered_combining_marks(
-    text: str, indexes: list[int]
-) -> None:
+def test_validate_should_detect_misordered_combining_marks(text: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -77,5 +75,5 @@ def test_validate_text_should_detect_misordered_combining_marks(
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))

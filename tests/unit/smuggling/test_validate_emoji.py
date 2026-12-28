@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_text
+from patdown import InjectionError, Left, Right, ScanHit, validate
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -48,15 +48,15 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_text
         ),
     ],
 )
-def test_validate_text_should_accept_legitimate_emoji(
+def test_validate_should_accept_legitimate_emoji(
     text: str,
 ) -> None:
     expected = Right(value=text)
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -101,12 +101,12 @@ def test_validate_text_should_accept_legitimate_emoji(
         ),
     ],
 )
-def test_validate_text_should_detect_variation_selector_smuggling(
+def test_validate_should_detect_variation_selector_smuggling(
     text: str,
     expected_injection_error: InjectionError,
 ) -> None:
     expected = Left(value=[expected_injection_error])
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
@@ -160,7 +160,7 @@ def test_validate_text_should_detect_variation_selector_smuggling(
         ),
     ],
 )
-def test_validate_text_should_detect_tag_character_smuggling(
+def test_validate_should_detect_tag_character_smuggling(
     text: str,
     indexes: list[int],
 ) -> None:
@@ -175,5 +175,5 @@ def test_validate_text_should_detect_tag_character_smuggling(
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))

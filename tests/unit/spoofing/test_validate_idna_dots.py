@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_text
+from patdown import InjectionError, Left, Right, ScanHit, validate
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -40,8 +40,8 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_text
         ),
     ],
 )
-def test_validate_text_should_accept_clean_full_stops(text: str) -> None:
-    result = validate_text(text=text)
+def test_validate_should_accept_clean_full_stops(text: str) -> None:
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
@@ -68,12 +68,12 @@ def test_validate_text_should_accept_clean_full_stops(text: str) -> None:
         pytest.param("evil\N{ONE DOT LEADER}invalid", id="ONE DOT LEADER: IDNA rejects it, no dot"),
     ],
 )
-def test_validate_text_should_accept_neighbours_of_idna_dots(text: str) -> None:
-    result = validate_text(text=text)
+def test_validate_should_accept_neighbours_of_idna_dots(text: str) -> None:
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -104,7 +104,7 @@ def test_validate_text_should_accept_neighbours_of_idna_dots(text: str) -> None:
         ),
     ],
 )
-def test_validate_text_should_detect_idna_dot_homoglyphs(text: str, indexes: list[int]) -> None:
+def test_validate_should_detect_idna_dot_homoglyphs(text: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -116,11 +116,11 @@ def test_validate_text_should_detect_idna_dot_homoglyphs(text: str, indexes: lis
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_an_idna_dot_after_a_punycode_label() -> None:
+def test_validate_should_detect_an_idna_dot_after_a_punycode_label() -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -129,5 +129,5 @@ def test_validate_text_should_detect_an_idna_dot_after_a_punycode_label() -> Non
             )
         ]
     )
-    result = validate_text(text="xn--mnchen-3ya\N{IDEOGRAPHIC FULL STOP}invalid")
+    result = validate(text="xn--mnchen-3ya\N{IDEOGRAPHIC FULL STOP}invalid")
     assert_that(result, equal_to(expected))

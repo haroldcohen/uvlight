@@ -1,7 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import AllowLegitimateMathLetters, InjectionError, Left, Right, ScanHit, validate_text
+from patdown import AllowLegitimateMathLetters, InjectionError, Left, Right, ScanHit, validate
 
 BOLD_PAYPAL = (
     "\N{MATHEMATICAL BOLD SMALL P}\N{MATHEMATICAL BOLD SMALL A}"
@@ -9,7 +9,7 @@ BOLD_PAYPAL = (
     "\N{MATHEMATICAL BOLD SMALL A}\N{MATHEMATICAL BOLD SMALL L}"
 )
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -29,8 +29,8 @@ BOLD_PAYPAL = (
         ),
     ],
 )
-def test_validate_text_should_accept_clean_text(text: str) -> None:
-    result = validate_text(text=text)
+def test_validate_should_accept_clean_text(text: str) -> None:
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
@@ -41,17 +41,17 @@ def test_validate_text_should_accept_clean_text(text: str) -> None:
         pytest.param("\N{DOUBLE-STRUCK N-ARY SUMMATION}", id="DOUBLE-STRUCK N-ARY SUMMATION"),
     ],
 )
-def test_validate_text_should_accept_math_symbols(text: str) -> None:
-    result = validate_text(text=text)
+def test_validate_should_accept_math_symbols(text: str) -> None:
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
-def test_validate_text_should_accept_math_letters_if_allowed() -> None:
-    result = validate_text(text=BOLD_PAYPAL, allow={AllowLegitimateMathLetters.MATH})
+def test_validate_should_accept_math_letters_if_allowed() -> None:
+    result = validate(text=BOLD_PAYPAL, allow={AllowLegitimateMathLetters.MATH})
     assert_that(result, equal_to(Right(value=BOLD_PAYPAL)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -73,7 +73,7 @@ def test_validate_text_should_accept_math_letters_if_allowed() -> None:
         pytest.param("\N{SEGMENTED DIGIT ZERO}", [0], id="SEGMENTED DIGIT ZERO"),
     ],
 )
-def test_validate_text_should_detect_math_letters_and_digits(text: str, indexes: list[int]) -> None:
+def test_validate_should_detect_math_letters_and_digits(text: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -85,5 +85,5 @@ def test_validate_text_should_detect_math_letters_and_digits(text: str, indexes:
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))

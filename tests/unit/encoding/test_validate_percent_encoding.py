@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_text
+from patdown import InjectionError, Left, Right, ScanHit, validate
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -14,12 +14,12 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_text
         pytest.param("%78n--mnchen-3ya.invalid", id="clean punycode label behind an escape"),
     ],
 )
-def test_validate_text_should_accept_clean_percent_encoding(text: str) -> None:
-    result = validate_text(text)
+def test_validate_should_accept_clean_percent_encoding(text: str) -> None:
+    result = validate(text)
     assert_that(result, equal_to(Right(value=text)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -62,7 +62,7 @@ def test_validate_text_should_accept_clean_percent_encoding(text: str) -> None:
         ),
     ],
 )
-def test_validate_text_should_detect_attacks_behind_percent_encoding_where_they_are_in_the_text(
+def test_validate_should_detect_attacks_behind_percent_encoding_where_they_are_in_the_text(
     text: str, index: int, char: str, attack: str
 ) -> None:
     expected = Left(
@@ -72,11 +72,11 @@ def test_validate_text_should_detect_attacks_behind_percent_encoding_where_they_
             )
         ]
     )
-    result = validate_text(text)
+    result = validate(text)
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_two_attacks_in_one_run_of_escapes_once() -> None:
+def test_validate_should_detect_two_attacks_in_one_run_of_escapes_once() -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -84,5 +84,5 @@ def test_validate_text_should_detect_two_attacks_in_one_run_of_escapes_once() ->
             )
         ]
     )
-    result = validate_text("%E2%80%AE%E2%80%AE")
+    result = validate("%E2%80%AE%E2%80%AE")
     assert_that(result, equal_to(expected))

@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import Either, InjectionError, Left, Right, ScanHit, validate_text
+from patdown import Either, InjectionError, Left, Right, ScanHit, validate
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -13,18 +13,18 @@ from patdown import Either, InjectionError, Left, Right, ScanHit, validate_text
         pytest.param("some other text", id="longer plain Latin text"),
     ],
 )
-def test_validate_text_should_accept_clean_latin_text(
+def test_validate_should_accept_clean_latin_text(
     text: str,
 ) -> None:
     expected = Right(value=text)
-    result: Either[list[InjectionError], str] = validate_text(text=text)
+    result: Either[list[InjectionError], str] = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
-def test_validate_text_should_detect_every_attack_in_the_text() -> None:
+def test_validate_should_detect_every_attack_in_the_text() -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -41,7 +41,7 @@ def test_validate_text_should_detect_every_attack_in_the_text() -> None:
             ),
         ]
     )
-    result = validate_text(
+    result = validate(
         text="p\N{CYRILLIC SMALL LETTER A}ypal "
         "\N{RIGHT-TO-LEFT OVERRIDE}abc "
         "i\N{ZERO WIDTH SPACE}gnore"

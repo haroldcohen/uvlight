@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_text
+from patdown import InjectionError, Left, Right, ScanHit, validate
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -17,11 +17,11 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_text
         pytest.param("Order 123 from مرحبا", id="Arabic next to digits"),
     ],
 )
-def test_validate_text_should_accept_right_to_left_text(
+def test_validate_should_accept_right_to_left_text(
     text: str,
 ) -> None:
     expected = Right(value=text)
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
@@ -40,16 +40,16 @@ def test_validate_text_should_accept_right_to_left_text(
         ),
     ],
 )
-def test_validate_text_should_accept_neighbours_of_bidi_controls(
+def test_validate_should_accept_neighbours_of_bidi_controls(
     neighbour: str,
 ) -> None:
     text = f"ab{neighbour}cd"
     expected = Right(value=text)
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -69,7 +69,7 @@ def test_validate_text_should_accept_neighbours_of_bidi_controls(
         pytest.param("\N{POP DIRECTIONAL ISOLATE}", id="POP DIRECTIONAL ISOLATE"),
     ],
 )
-def test_validate_text_should_detect_every_bidi_control(
+def test_validate_should_detect_every_bidi_control(
     control: str,
 ) -> None:
     expected = Left(
@@ -80,7 +80,7 @@ def test_validate_text_should_detect_every_bidi_control(
             )
         ]
     )
-    result = validate_text(text=f"ab{control}cd")
+    result = validate(text=f"ab{control}cd")
     assert_that(result, equal_to(expected))
 
 
@@ -97,7 +97,7 @@ def test_validate_text_should_detect_every_bidi_control(
         ),
     ],
 )
-def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_controls(
+def test_validate_should_detect_invisible_characters_neighbouring_bidi_controls(
     neighbour: str,
 ) -> None:
     expected = Left(
@@ -108,7 +108,7 @@ def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_cont
             )
         ]
     )
-    result = validate_text(text=f"ab{neighbour}cd")
+    result = validate(text=f"ab{neighbour}cd")
     assert_that(result, equal_to(expected))
 
 
@@ -144,10 +144,10 @@ def test_validate_text_should_detect_invisible_characters_neighbouring_bidi_cont
         ),
     ],
 )
-def test_validate_text_should_detect_bidi_spoofing(
+def test_validate_should_detect_bidi_spoofing(
     text: str,
     expected_injection_error: InjectionError,
 ) -> None:
     expected = Left(value=[expected_injection_error])
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))

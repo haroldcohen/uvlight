@@ -15,7 +15,7 @@
 - Write unassigned code points as `\U` escapes.
 - Keep Hebrew and Arabic words as raw text.
 - End test URLs and domains in `.invalid`.
-- Test scanners through `validate_text`.
+- Test scanners through `validate`.
 - Test `decode_punycode` on its own.
 - Write one `if` per outcome, its message inline.
 - Never build a message from a condition or a shared constant.

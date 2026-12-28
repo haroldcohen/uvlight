@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_text
+from patdown import InjectionError, Left, Right, ScanHit, validate
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -17,8 +17,8 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_text
         pytest.param("\N{SQUARED HV}", id="SQUARED HV: squared word, not a squared letter"),
     ],
 )
-def test_validate_text_should_accept_clean_text(text: str) -> None:
-    result = validate_text(text=text)
+def test_validate_should_accept_clean_text(text: str) -> None:
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
@@ -41,12 +41,12 @@ def test_validate_text_should_accept_clean_text(text: str) -> None:
         pytest.param("\N{COPYLEFT SYMBOL}", id="COPYLEFT SYMBOL, just below SQUARED A"),
     ],
 )
-def test_validate_text_should_accept_neighbours_of_ascii_folding_homoglyphs(text: str) -> None:
-    result = validate_text(text=text)
+def test_validate_should_accept_neighbours_of_ascii_folding_homoglyphs(text: str) -> None:
+    result = validate(text=text)
     assert_that(result, equal_to(Right(value=text)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -68,9 +68,7 @@ def test_validate_text_should_accept_neighbours_of_ascii_folding_homoglyphs(text
         ),
     ],
 )
-def test_validate_text_should_detect_ascii_folding_homoglyphs(
-    text: str, indexes: list[int]
-) -> None:
+def test_validate_should_detect_ascii_folding_homoglyphs(text: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -82,5 +80,5 @@ def test_validate_text_should_detect_ascii_folding_homoglyphs(
             )
         ]
     )
-    result = validate_text(text=text)
+    result = validate(text=text)
     assert_that(result, equal_to(expected))

@@ -37,10 +37,10 @@ from patdown.core.spoofing.math_letters import (
     scan_for_math_letter_homoglyphs,
 )
 
-__all__ = ["validate_text"]
+__all__ = ["validate"]
 
 
-def validate_text(
+def validate(
     text: str, allow: Collection[AllowLegitimateCharacters] = frozenset()
 ) -> Either[list[InjectionError], str]:
     unescaped = decode_percent_encoding(text)

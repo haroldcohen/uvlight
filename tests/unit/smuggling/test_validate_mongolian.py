@@ -8,7 +8,7 @@ from patdown import (
     Left,
     Right,
     ScanHit,
-    validate_text,
+    validate,
 )
 
 MONGOLIAN_A = "\N{MONGOLIAN LETTER A}"
@@ -20,7 +20,7 @@ ALLOW_MONGOLIAN_SELECTORS = {AllowLegitimateVariationSelectors.MONGOLIAN}
 ALLOW_MONGOLIAN_VOWEL_SEPARATOR = {AllowLegitimateInvisibleCharacters.MONGOLIAN_VOWEL_SEPARATOR}
 
 
-# Accepted text: validate_text returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -41,30 +41,30 @@ ALLOW_MONGOLIAN_VOWEL_SEPARATOR = {AllowLegitimateInvisibleCharacters.MONGOLIAN_
         ),
     ],
 )
-def test_validate_text_should_accept_mongolian_variation_selectors_if_allowed(
+def test_validate_should_accept_mongolian_variation_selectors_if_allowed(
     text: str,
 ) -> None:
-    result = validate_text(text=text, allow=ALLOW_MONGOLIAN_SELECTORS)
+    result = validate(text=text, allow=ALLOW_MONGOLIAN_SELECTORS)
     assert_that(result, equal_to(Right(value=text)))
 
 
-def test_validate_text_should_accept_a_mongolian_vowel_separator_if_allowed() -> None:
+def test_validate_should_accept_a_mongolian_vowel_separator_if_allowed() -> None:
     text = f"{MONGOLIAN_NA}{MVS}{MONGOLIAN_A}"
-    result = validate_text(text=text, allow=ALLOW_MONGOLIAN_VOWEL_SEPARATOR)
+    result = validate(text=text, allow=ALLOW_MONGOLIAN_VOWEL_SEPARATOR)
     assert_that(result, equal_to(Right(value=text)))
 
 
-def test_validate_text_should_accept_a_leading_bom_and_mongolian_selectors_if_allowed() -> None:
+def test_validate_should_accept_a_leading_bom_and_mongolian_selectors_if_allowed() -> None:
     text = f"\N{ZERO WIDTH NO-BREAK SPACE}{MONGOLIAN_A}{FVS1}"
     allow = {
         AllowLegitimateInvisibleCharacters.LEADING_BOM,
         AllowLegitimateVariationSelectors.MONGOLIAN,
     }
-    result = validate_text(text=text, allow=allow)
+    result = validate(text=text, allow=allow)
     assert_that(result, equal_to(Right(value=text)))
 
 
-# Detected attacks: validate_text returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -114,7 +114,7 @@ def test_validate_text_should_accept_a_leading_bom_and_mongolian_selectors_if_al
         ),
     ],
 )
-def test_validate_text_should_detect_mongolian_selectors_unless_allowed(
+def test_validate_should_detect_mongolian_selectors_unless_allowed(
     text: str,
     allowed: set[AllowLegitimateInvisibleCharacters | AllowLegitimateVariationSelectors],
     error: str,
@@ -127,7 +127,7 @@ def test_validate_text_should_detect_mongolian_selectors_unless_allowed(
             )
         ]
     )
-    result = validate_text(text=text, allow=allowed)
+    result = validate(text=text, allow=allowed)
     assert_that(result, equal_to(expected))
 
 
@@ -140,7 +140,7 @@ def test_validate_text_should_detect_mongolian_selectors_unless_allowed(
         ),
     ],
 )
-def test_validate_text_should_detect_misplaced_mongolian_variation_selectors(
+def test_validate_should_detect_misplaced_mongolian_variation_selectors(
     text: str,
 ) -> None:
     expected = Left(
@@ -151,7 +151,7 @@ def test_validate_text_should_detect_misplaced_mongolian_variation_selectors(
             )
         ]
     )
-    result = validate_text(text=text, allow=ALLOW_MONGOLIAN_SELECTORS)
+    result = validate(text=text, allow=ALLOW_MONGOLIAN_SELECTORS)
     assert_that(result, equal_to(expected))
 
 
@@ -169,7 +169,7 @@ def test_validate_text_should_detect_misplaced_mongolian_variation_selectors(
         ),
     ],
 )
-def test_validate_text_should_detect_a_misplaced_mongolian_vowel_separator(
+def test_validate_should_detect_a_misplaced_mongolian_vowel_separator(
     text: str,
 ) -> None:
     expected = Left(
@@ -180,11 +180,11 @@ def test_validate_text_should_detect_a_misplaced_mongolian_vowel_separator(
             )
         ]
     )
-    result = validate_text(text=text, allow=ALLOW_MONGOLIAN_VOWEL_SEPARATOR)
+    result = validate(text=text, allow=ALLOW_MONGOLIAN_VOWEL_SEPARATOR)
     assert_that(result, equal_to(expected))
 
 
-def test_validate_text_should_detect_two_mongolian_variation_selectors_in_a_row() -> None:
+def test_validate_should_detect_two_mongolian_variation_selectors_in_a_row() -> None:
     text = f"{MONGOLIAN_A}{FVS1}\N{MONGOLIAN FREE VARIATION SELECTOR TWO}"
     expected = Left(
         value=[
@@ -194,5 +194,5 @@ def test_validate_text_should_detect_two_mongolian_variation_selectors_in_a_row(
             )
         ]
     )
-    result = validate_text(text=text, allow=ALLOW_MONGOLIAN_SELECTORS)
+    result = validate(text=text, allow=ALLOW_MONGOLIAN_SELECTORS)
     assert_that(result, equal_to(expected))
