@@ -23,5 +23,4 @@ No order or priority yet.
 - CSV formula injection, including fullwidth variants.
 
 ## Output
-- Report function. Design pending.
 - SARIF. Parked.
