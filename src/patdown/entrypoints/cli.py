@@ -2,16 +2,37 @@ import sys
 from argparse import ArgumentParser, Namespace
 
 from patdown.api.validate import validate
+from patdown.core.detection.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.detection.resolution.alternate_data_streams import AllowLegitimateColons
+from patdown.core.detection.resolution.rooted import AllowLegitimateLeadingSlashes
+from patdown.core.detection.resolution.trailing_dots_or_spaces import (
+    AllowLegitimateTrailingDotsAndSpaces,
+)
+from patdown.core.detection.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
+from patdown.core.detection.smuggling.variation_selectors import AllowLegitimateVariationSelectors
+from patdown.core.detection.spoofing.fullwidth import AllowLegitimateFullwidthLetters
+from patdown.core.detection.spoofing.math_letters import AllowLegitimateMathLetters
 from patdown.core.either import Left
 from patdown.core.reporting.present_report import present_report
 from patdown.core.reporting.presenters.terminal import present_as_terminal_output
+
+ALLOWING_FLAGS: dict[str, AllowLegitimateCharacters] = {
+    "colons": AllowLegitimateColons.COLON,
+    "fullwidth-letters": AllowLegitimateFullwidthLetters.FULLWIDTH,
+    "leading-bom": AllowLegitimateInvisibleCharacters.LEADING_BOM,
+    "leading-slash": AllowLegitimateLeadingSlashes.LEADING_SLASH,
+    "math-letters": AllowLegitimateMathLetters.MATH,
+    "mongolian-variation-selectors": AllowLegitimateVariationSelectors.MONGOLIAN,
+    "mongolian-vowel-separator": AllowLegitimateInvisibleCharacters.MONGOLIAN_VOWEL_SEPARATOR,
+    "trailing-dots-and-spaces": AllowLegitimateTrailingDotsAndSpaces.TRAILING_DOTS_AND_SPACES,
+}
 
 
 def main() -> int:
     """Run the `patdown` command and return its exit code: 0 when clean, 1 on an attack."""
     arguments = _parse_arguments()
     text = _read_text(arguments.text)
-    result = validate(text)
+    result = validate(text, allow=[ALLOWING_FLAGS[name] for name in arguments.allow])
     if isinstance(result, Left):
         print(present_report(text, result.value, view=present_as_terminal_output))
         return 1
@@ -24,6 +45,14 @@ def _parse_arguments() -> Namespace:
     commands = parser.add_subparsers(required=True, metavar="command")
     check = commands.add_parser("check", help="report the attacks found in a text")
     check.add_argument("text", help='the text to check, or "-" to read it from standard input')
+    check.add_argument(
+        "--allow",
+        action="append",
+        choices=ALLOWING_FLAGS,
+        default=[],
+        metavar="NAME",
+        help=f"characters to allow, repeatable: {', '.join(ALLOWING_FLAGS)}",
+    )
     return parser.parse_args()
 
 

@@ -23,3 +23,23 @@ def test_check_should_report_an_attack_in_a_text_passed_through_standard_input()
 
     assert_that(result.stdout, contains_string("Path traversal detected"))
     assert_that(result.returncode, equal_to(1))
+
+
+def test_check_should_report_no_attack_when_allowing_legitimate_characters() -> None:
+    result = subprocess.run(
+        [
+            "patdown",
+            "check",
+            "--allow",
+            "colons",
+            "--allow",
+            "trailing-dots-and-spaces",
+            "Note: see you tomorrow.",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert_that(result.stdout, equal_to("No attack patterns found.\n"))
+    assert_that(result.returncode, equal_to(0))
