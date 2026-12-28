@@ -1,4 +1,5 @@
 from patdown.core.report import AttackPattern, Indicator, Report, Segment
+from patdown.core.scan_hit import format_codepoint
 
 __all__ = ["present_as_terminal_output"]
 
@@ -31,4 +32,10 @@ def _present_indicator(indicator: Indicator) -> str:
 
 
 def _present_segments(segments: list[Segment]) -> str:
-    return "".join(segment.text for segment in segments)
+    return "".join(_present_segment(segment) for segment in segments)
+
+
+def _present_segment(segment: Segment) -> str:
+    if segment.is_safe_to_print:
+        return segment.text
+    return "".join(f"<{format_codepoint(char)}>" for char in segment.text)
