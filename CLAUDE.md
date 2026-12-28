@@ -6,6 +6,7 @@
 - Commit only when every check is green.
 - Write the failing test first.
 - Name tests `test_<unit>_should_accept_...` or `test_<unit>_should_detect_...`.
+- Name report tests `test_<unit>_should_report_...`.
 - Name the outcome, not the setup.
 - Put accept tests on top, detect tests below.
 - Never mix accept and detect cases in one test.
