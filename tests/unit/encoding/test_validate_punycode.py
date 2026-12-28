@@ -3,6 +3,7 @@ from hamcrest import assert_that, equal_to
 
 from patdown import (
     AllowLegitimateCharacters,
+    AllowLegitimateColons,
     AllowLegitimateFullwidthLetters,
     AllowLegitimateInvisibleCharacters,
     AllowLegitimateMathLetters,
@@ -31,7 +32,7 @@ def test_validate_should_accept_clean_punycode_labels(
     text: str,
 ) -> None:
     expected = Right(value=text)
-    result = validate(text=text)
+    result = validate(text=text, allow={AllowLegitimateColons.COLON})
     assert_that(result, equal_to(expected))
 
 
@@ -82,7 +83,7 @@ def test_validate_should_detect_characters_hidden_in_punycode_labels(
             )
         ]
     )
-    result = validate(text=text)
+    result = validate(text=text, allow={AllowLegitimateColons.COLON})
     assert_that(result, equal_to(expected))
 
 

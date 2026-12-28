@@ -12,6 +12,18 @@ from patdown.core.encoding.original_text import (
 from patdown.core.encoding.percent_encoding import PercentDecodedText, decode_percent_encoding
 from patdown.core.encoding.punycode import decode_punycode
 from patdown.core.injection_error import InjectionError
+from patdown.core.resolution.alternate_data_streams import (
+    AllowLegitimateColons,
+    scan_for_alternate_data_streams,
+)
+from patdown.core.resolution.reserved_device_names import scan_for_reserved_device_names
+from patdown.core.resolution.rooted import AllowLegitimateLeadingSlashes, scan_for_rooted_path
+from patdown.core.resolution.short_names import scan_for_short_names
+from patdown.core.resolution.trailing_dots_or_spaces import (
+    AllowLegitimateTrailingDotsAndSpaces,
+    scan_for_trailing_dots_or_spaces,
+)
+from patdown.core.resolution.traversal import scan_for_path_traversal
 from patdown.core.scan_hit import ScanHit
 from patdown.core.smuggling.control_characters import scan_for_control_character_smuggling
 from patdown.core.smuggling.invisible_characters import (
@@ -27,6 +39,7 @@ from patdown.core.spoofing.ascii_folding_homoglyphs import scan_for_ascii_foldin
 from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
 from patdown.core.spoofing.combining_mark_order import scan_for_misordered_combining_marks
 from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
+from patdown.core.spoofing.dot_and_slash_homoglyphs import scan_for_dot_and_slash_homoglyphs
 from patdown.core.spoofing.fullwidth import (
     AllowLegitimateFullwidthLetters,
     scan_for_fullwidth_homoglyphs,
@@ -105,6 +118,25 @@ def _find_errors_in_decoded_text(
         ),
         (scan_for_control_character_smuggling, "Control character smuggling detected"),
         (scan_for_lone_surrogates, "Lone surrogates detected"),
+        (scan_for_dot_and_slash_homoglyphs, "Dot and slash homoglyphs detected"),
+        (
+            partial(scan_for_rooted_path, allow=keep_only(AllowLegitimateLeadingSlashes, allow)),
+            "Rooted path detected",
+        ),
+        (scan_for_path_traversal, "Path traversal detected"),
+        (scan_for_reserved_device_names, "Reserved device name detected"),
+        (
+            partial(scan_for_alternate_data_streams, allow=keep_only(AllowLegitimateColons, allow)),
+            "NTFS alternate data stream detected",
+        ),
+        (
+            partial(
+                scan_for_trailing_dots_or_spaces,
+                allow=keep_only(AllowLegitimateTrailingDotsAndSpaces, allow),
+            ),
+            "Trailing dots or spaces detected",
+        ),
+        (scan_for_short_names, "8.3 short name detected"),
     ]
     errors: list[InjectionError] = []
     for scan, attack in scanners:

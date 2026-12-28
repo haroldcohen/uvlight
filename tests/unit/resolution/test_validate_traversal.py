@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_path
+from patdown import InjectionError, Left, Right, ScanHit, validate
 
-# Accepted paths: validate_path returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -14,12 +14,12 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_path
         pytest.param("..hidden/q1.pdf", id="name starting with two dots"),
     ],
 )
-def test_validate_path_should_accept_names_with_dots(path: str) -> None:
-    result = validate_path(path)
+def test_validate_should_accept_names_with_dots(path: str) -> None:
+    result = validate(path)
     assert_that(result, equal_to(Right(value=path)))
 
 
-# Detected attacks: validate_path returns Left.
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -33,7 +33,7 @@ def test_validate_path_should_accept_names_with_dots(path: str) -> None:
         pytest.param("..;/admin", [0], id="Tomcat parent segment with a path parameter"),
     ],
 )
-def test_validate_path_should_detect_path_traversal(path: str, indexes: list[int]) -> None:
+def test_validate_should_detect_path_traversal(path: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -45,5 +45,5 @@ def test_validate_path_should_detect_path_traversal(path: str, indexes: list[int
             )
         ]
     )
-    result = validate_path(path)
+    result = validate(path)
     assert_that(result, equal_to(expected))

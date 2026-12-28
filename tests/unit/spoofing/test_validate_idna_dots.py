@@ -51,10 +51,6 @@ def test_validate_should_accept_clean_full_stops(text: str) -> None:
         pytest.param("evil\N{IDEOGRAPHIC COMMA}invalid", id="IDEOGRAPHIC COMMA, below U+3002"),
         pytest.param("evil\N{DITTO MARK}invalid", id="DITTO MARK, above U+3002"),
         pytest.param(
-            "evil\N{FULLWIDTH HYPHEN-MINUS}invalid", id="FULLWIDTH HYPHEN-MINUS, below U+FF0E"
-        ),
-        pytest.param("evil\N{FULLWIDTH SOLIDUS}invalid", id="FULLWIDTH SOLIDUS, above U+FF0E"),
-        pytest.param(
             "evil\N{FULLWIDTH RIGHT WHITE PARENTHESIS}invalid",
             id="FULLWIDTH RIGHT WHITE PARENTHESIS, below U+FF61",
         ),
@@ -62,10 +58,6 @@ def test_validate_should_accept_clean_full_stops(text: str) -> None:
             "evil\N{HALFWIDTH LEFT CORNER BRACKET}invalid",
             id="HALFWIDTH LEFT CORNER BRACKET, above U+FF61",
         ),
-        pytest.param(
-            "evil\N{SMALL FULL STOP}invalid", id="SMALL FULL STOP: IDNA rejects it, no dot"
-        ),
-        pytest.param("evil\N{ONE DOT LEADER}invalid", id="ONE DOT LEADER: IDNA rejects it, no dot"),
     ],
 )
 def test_validate_should_accept_neighbours_of_idna_dots(text: str) -> None:
@@ -80,7 +72,6 @@ def test_validate_should_accept_neighbours_of_idna_dots(text: str) -> None:
     ("text", "indexes"),
     [
         pytest.param("evil\N{IDEOGRAPHIC FULL STOP}invalid", [4], id="IDEOGRAPHIC FULL STOP"),
-        pytest.param("evil\N{FULLWIDTH FULL STOP}invalid", [4], id="FULLWIDTH FULL STOP"),
         pytest.param(
             "evil\N{HALFWIDTH IDEOGRAPHIC FULL STOP}invalid",
             [4],
@@ -93,7 +84,7 @@ def test_validate_should_accept_neighbours_of_idna_dots(text: str) -> None:
             id="every dot of an IP address",
         ),
         pytest.param(
-            "m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen\N{FULLWIDTH FULL STOP}invalid",
+            "m\N{LATIN SMALL LETTER U WITH DIAERESIS}nchen\N{IDEOGRAPHIC FULL STOP}invalid",
             [7],
             id="after a Unicode label",
         ),

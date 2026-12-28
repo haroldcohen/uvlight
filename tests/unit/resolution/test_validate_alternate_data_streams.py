@@ -1,9 +1,25 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, ScanHit, validate_path
+from patdown import AllowLegitimateColons, InjectionError, Left, Right, ScanHit, validate
 
-# Detected attacks: validate_path returns Left.
+# Accepted text: validate returns Right.
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param("Note: call me back", id="colon in a sentence"),
+        pytest.param("https://example.invalid", id="colon of a URL"),
+        pytest.param("10:30", id="colon in a time"),
+    ],
+)
+def test_validate_should_accept_colons_if_allowed(text: str) -> None:
+    result = validate(text, allow={AllowLegitimateColons.COLON})
+    assert_that(result, equal_to(Right(value=text)))
+
+
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -27,7 +43,7 @@ from patdown import InjectionError, Left, ScanHit, validate_path
         ),
     ],
 )
-def test_validate_path_should_detect_alternate_data_streams(path: str, indexes: list[int]) -> None:
+def test_validate_should_detect_alternate_data_streams(path: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -39,7 +55,7 @@ def test_validate_path_should_detect_alternate_data_streams(path: str, indexes: 
             )
         ]
     )
-    result = validate_path(path)
+    result = validate(path)
     assert_that(result, equal_to(expected))
 
 
@@ -54,7 +70,7 @@ def test_validate_path_should_detect_alternate_data_streams(path: str, indexes: 
         pytest.param("FILE:q1.pdf:evil", 11, id="stream after FILE:"),
     ],
 )
-def test_validate_path_should_detect_alternate_data_streams_in_rooted_paths_apart(
+def test_validate_should_detect_alternate_data_streams_in_rooted_paths_apart(
     path: str, index: int
 ) -> None:
     expected = Left(
@@ -69,5 +85,18 @@ def test_validate_path_should_detect_alternate_data_streams_in_rooted_paths_apar
             ),
         ]
     )
-    result = validate_path(path)
+    result = validate(path)
+    assert_that(result, equal_to(expected))
+
+
+def test_validate_should_detect_colons_in_ordinary_text_by_default() -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "NTFS alternate data stream detected",
+                hits=[ScanHit(index=4, char=":", codepoint="U+003A")],
+            )
+        ]
+    )
+    result = validate("Note: call me back")
     assert_that(result, equal_to(expected))

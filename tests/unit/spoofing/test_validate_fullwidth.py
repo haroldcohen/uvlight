@@ -48,7 +48,6 @@ def test_validate_should_accept_clean_text(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        pytest.param("\N{FULLWIDTH SOLIDUS}", id="FULLWIDTH SOLIDUS, just below DIGIT ZERO"),
         pytest.param("\N{FULLWIDTH COLON}", id="FULLWIDTH COLON, just above DIGIT NINE"),
         pytest.param(
             "\N{FULLWIDTH COMMERCIAL AT}", id="FULLWIDTH COMMERCIAL AT, just below CAPITAL A"

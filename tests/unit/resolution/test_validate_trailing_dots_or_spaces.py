@@ -1,9 +1,16 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate_path
+from patdown import (
+    AllowLegitimateTrailingDotsAndSpaces,
+    InjectionError,
+    Left,
+    Right,
+    ScanHit,
+    validate,
+)
 
-# Accepted paths: validate_path returns Right.
+# Accepted text: validate returns Right.
 
 
 @pytest.mark.parametrize(
@@ -17,12 +24,26 @@ from patdown import InjectionError, Left, Right, ScanHit, validate_path
         pytest.param("reports/q1 draft.pdf", id="space inside a name"),
     ],
 )
-def test_validate_path_should_accept_dots_and_spaces_windows_keeps(path: str) -> None:
-    result = validate_path(path)
+def test_validate_should_accept_dots_and_spaces_windows_keeps(path: str) -> None:
+    result = validate(path)
     assert_that(result, equal_to(Right(value=path)))
 
 
-# Detected attacks: validate_path returns Left.
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param("See you tomorrow.", id="full stop ending a sentence"),
+        pytest.param("Wait...", id="three dots ending a sentence"),
+        pytest.param("Hello ", id="space ending a text"),
+    ],
+)
+def test_validate_should_accept_trailing_dots_and_spaces_if_allowed(text: str) -> None:
+    allow = {AllowLegitimateTrailingDotsAndSpaces.TRAILING_DOTS_AND_SPACES}
+    result = validate(text, allow=allow)
+    assert_that(result, equal_to(Right(value=text)))
+
+
+# Detected attacks: validate returns Left.
 
 
 @pytest.mark.parametrize(
@@ -40,7 +61,7 @@ def test_validate_path_should_accept_dots_and_spaces_windows_keeps(path: str) ->
         pytest.param("q1./q2.", [2, 6], id="two segments"),
     ],
 )
-def test_validate_path_should_detect_trailing_dots_or_spaces(path: str, indexes: list[int]) -> None:
+def test_validate_should_detect_trailing_dots_or_spaces(path: str, indexes: list[int]) -> None:
     expected = Left(
         value=[
             InjectionError(
@@ -52,5 +73,18 @@ def test_validate_path_should_detect_trailing_dots_or_spaces(path: str, indexes:
             )
         ]
     )
-    result = validate_path(path)
+    result = validate(path)
+    assert_that(result, equal_to(expected))
+
+
+def test_validate_should_detect_path_traversal_even_if_trailing_dots_are_allowed() -> None:
+    expected = Left(
+        value=[
+            InjectionError(
+                "Path traversal detected", hits=[ScanHit(index=8, char=".", codepoint="U+002E")]
+            )
+        ]
+    )
+    allow = {AllowLegitimateTrailingDotsAndSpaces.TRAILING_DOTS_AND_SPACES}
+    result = validate("reports/..", allow=allow)
     assert_that(result, equal_to(expected))
