@@ -1,8 +1,8 @@
 import regex
 
-from patdown.core.decoded_text import DecodedLabel, DecodedText
+from patdown.core.detection.encoding.bidi_rule import find_bidi_rule_break
+from patdown.core.detection.encoding.decoded_text import DecodedLabel, DecodedText
 from patdown.core.either import Either, Left, Right
-from patdown.core.encoding.bidi_rule import find_bidi_rule_break
 from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # A punycode label ("xn--" then ASCII) is how a domain name carries Unicode

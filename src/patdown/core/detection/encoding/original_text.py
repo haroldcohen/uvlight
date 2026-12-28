@@ -1,7 +1,14 @@
 from dataclasses import replace
 
-from patdown.core.decoded_text import DecodedText, find_label_at, find_original_index
-from patdown.core.encoding.percent_encoding import PercentDecodedText, move_hits_to_original
+from patdown.core.detection.encoding.decoded_text import (
+    DecodedText,
+    find_label_at,
+    find_original_index,
+)
+from patdown.core.detection.encoding.percent_encoding import (
+    PercentDecodedText,
+    move_hits_to_original,
+)
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 

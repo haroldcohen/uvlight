@@ -3,7 +3,7 @@ from functools import cache
 
 import regex
 
-from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.detection.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # A legitimate sequence carries one variation selector. Ideographic variation

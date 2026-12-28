@@ -1,19 +1,21 @@
 """patdown: fast detection of Unicode and text spoofing."""
 
 from patdown.api.validate import validate
-from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.detection.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.detection.resolution.alternate_data_streams import AllowLegitimateColons
+from patdown.core.detection.resolution.rooted import AllowLegitimateLeadingSlashes
+from patdown.core.detection.resolution.trailing_dots_or_spaces import (
+    AllowLegitimateTrailingDotsAndSpaces,
+)
+from patdown.core.detection.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
+from patdown.core.detection.smuggling.variation_selectors import AllowLegitimateVariationSelectors
+from patdown.core.detection.spoofing.fullwidth import AllowLegitimateFullwidthLetters
+from patdown.core.detection.spoofing.math_letters import AllowLegitimateMathLetters
 from patdown.core.either import Either, Left, Right
 from patdown.core.injection_error import InjectionError
 from patdown.core.reporting.present_report import ReportView, present_report
 from patdown.core.reporting.report import AttackPattern, Indicator, Report, Segment
-from patdown.core.resolution.alternate_data_streams import AllowLegitimateColons
-from patdown.core.resolution.rooted import AllowLegitimateLeadingSlashes
-from patdown.core.resolution.trailing_dots_or_spaces import AllowLegitimateTrailingDotsAndSpaces
 from patdown.core.scan_hit import ScanHit
-from patdown.core.smuggling.invisible_characters import AllowLegitimateInvisibleCharacters
-from patdown.core.smuggling.variation_selectors import AllowLegitimateVariationSelectors
-from patdown.core.spoofing.fullwidth import AllowLegitimateFullwidthLetters
-from patdown.core.spoofing.math_letters import AllowLegitimateMathLetters
 
 __version__ = "0.1.0"
 

@@ -1,54 +1,64 @@
 from collections.abc import Callable, Collection
 from functools import partial
 
-from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, keep_only
-from patdown.core.decoded_text import DecodedText
-from patdown.core.either import Either, Left, Right
-from patdown.core.encoding.lone_surrogates import scan_for_lone_surrogates
-from patdown.core.encoding.original_text import (
+from patdown.core.detection.allow_legitimate_characters import AllowLegitimateCharacters, keep_only
+from patdown.core.detection.encoding.decoded_text import DecodedText
+from patdown.core.detection.encoding.lone_surrogates import scan_for_lone_surrogates
+from patdown.core.detection.encoding.original_text import (
     locate_in_original_text,
     move_label_hits_to_original,
 )
-from patdown.core.encoding.percent_encoding import PercentDecodedText, decode_percent_encoding
-from patdown.core.encoding.punycode import decode_punycode
-from patdown.core.injection_error import InjectionError
-from patdown.core.resolution.alternate_data_streams import (
+from patdown.core.detection.encoding.percent_encoding import (
+    PercentDecodedText,
+    decode_percent_encoding,
+)
+from patdown.core.detection.encoding.punycode import decode_punycode
+from patdown.core.detection.resolution.alternate_data_streams import (
     AllowLegitimateColons,
     scan_for_alternate_data_streams,
 )
-from patdown.core.resolution.reserved_device_names import scan_for_reserved_device_names
-from patdown.core.resolution.rooted import AllowLegitimateLeadingSlashes, scan_for_rooted_path
-from patdown.core.resolution.short_names import scan_for_short_names
-from patdown.core.resolution.trailing_dots_or_spaces import (
+from patdown.core.detection.resolution.reserved_device_names import scan_for_reserved_device_names
+from patdown.core.detection.resolution.rooted import (
+    AllowLegitimateLeadingSlashes,
+    scan_for_rooted_path,
+)
+from patdown.core.detection.resolution.short_names import scan_for_short_names
+from patdown.core.detection.resolution.trailing_dots_or_spaces import (
     AllowLegitimateTrailingDotsAndSpaces,
     scan_for_trailing_dots_or_spaces,
 )
-from patdown.core.resolution.traversal import scan_for_path_traversal
-from patdown.core.scan_hit import ScanHit
-from patdown.core.smuggling.control_characters import scan_for_control_character_smuggling
-from patdown.core.smuggling.invisible_characters import (
+from patdown.core.detection.resolution.traversal import scan_for_path_traversal
+from patdown.core.detection.smuggling.control_characters import scan_for_control_character_smuggling
+from patdown.core.detection.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
     scan_for_invisible_character_smuggling,
 )
-from patdown.core.smuggling.tag_characters import scan_for_tag_character_smuggling
-from patdown.core.smuggling.variation_selectors import (
+from patdown.core.detection.smuggling.tag_characters import scan_for_tag_character_smuggling
+from patdown.core.detection.smuggling.variation_selectors import (
     AllowLegitimateVariationSelectors,
     scan_for_variation_selector_smuggling,
 )
-from patdown.core.spoofing.ascii_folding_homoglyphs import scan_for_ascii_folding_homoglyphs
-from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
-from patdown.core.spoofing.combining_mark_order import scan_for_misordered_combining_marks
-from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
-from patdown.core.spoofing.dot_and_slash_homoglyphs import scan_for_dot_and_slash_homoglyphs
-from patdown.core.spoofing.fullwidth import (
+from patdown.core.detection.spoofing.ascii_folding_homoglyphs import (
+    scan_for_ascii_folding_homoglyphs,
+)
+from patdown.core.detection.spoofing.bidi_controls import scan_for_bidi_spoofing
+from patdown.core.detection.spoofing.combining_mark_order import scan_for_misordered_combining_marks
+from patdown.core.detection.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
+from patdown.core.detection.spoofing.dot_and_slash_homoglyphs import (
+    scan_for_dot_and_slash_homoglyphs,
+)
+from patdown.core.detection.spoofing.fullwidth import (
     AllowLegitimateFullwidthLetters,
     scan_for_fullwidth_homoglyphs,
 )
-from patdown.core.spoofing.idna_dots import scan_for_idna_dot_homoglyphs
-from patdown.core.spoofing.math_letters import (
+from patdown.core.detection.spoofing.idna_dots import scan_for_idna_dot_homoglyphs
+from patdown.core.detection.spoofing.math_letters import (
     AllowLegitimateMathLetters,
     scan_for_math_letter_homoglyphs,
 )
+from patdown.core.either import Either, Left, Right
+from patdown.core.injection_error import InjectionError
+from patdown.core.scan_hit import ScanHit
 
 __all__ = ["validate"]
 

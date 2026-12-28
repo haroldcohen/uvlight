@@ -2,7 +2,7 @@ from enum import auto
 
 import regex
 
-from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters
+from patdown.core.detection.allow_legitimate_characters import AllowLegitimateCharacters
 from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # On NTFS a colon after a name opens a hidden stream of that file or folder:

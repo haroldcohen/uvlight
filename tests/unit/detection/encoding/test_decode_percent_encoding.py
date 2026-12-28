@@ -1,7 +1,10 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown.core.encoding.percent_encoding import PercentDecodedText, decode_percent_encoding
+from patdown.core.detection.encoding.percent_encoding import (
+    PercentDecodedText,
+    decode_percent_encoding,
+)
 from patdown.core.scan_hit import ScanHit
 
 # Accepted paths: decode_percent_encoding finds no malformed run.
