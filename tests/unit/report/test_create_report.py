@@ -3,7 +3,7 @@ from hamcrest import assert_that, equal_to
 
 from patdown import InjectionError
 from patdown.api.create_report import create_report
-from patdown.core.report import Report
+from patdown.core.report import Report, Segment
 from patdown.core.scan_hit import create_scan_hit
 
 
@@ -167,3 +167,30 @@ def test_create_report_should_report_no_attack_patterns_for_clean_input() -> Non
     report = create_report("Hello", [])
 
     assert_that(report, equal_to(Report(attack_patterns=[])))
+
+
+def test_create_report_should_report_non_ascii_indicators_as_unsafe_to_print() -> None:
+    text = "p\N{CYRILLIC SMALL LETTER A}y caf\N{LATIN SMALL LETTER E WITH ACUTE} \N{TAG SPACE}!"
+    errors = [
+        InjectionError("Cyrillic homoglyphs detected", hits=[create_scan_hit(1, text[1])]),
+        InjectionError("Tag character smuggling detected", hits=[create_scan_hit(9, text[9])]),
+    ]
+
+    report = create_report(text, errors)
+
+    [indicator] = report.attack_patterns[0].indicators
+    assert_that(indicator.before, equal_to([Segment("p", is_safe_to_print=True)]))
+    assert_that(
+        indicator.marked,
+        equal_to(Segment("\N{CYRILLIC SMALL LETTER A}", is_safe_to_print=False)),
+    )
+    assert_that(
+        indicator.after,
+        equal_to(
+            [
+                Segment("y caf\N{LATIN SMALL LETTER E WITH ACUTE} ", is_safe_to_print=True),
+                Segment("\N{TAG SPACE}", is_safe_to_print=False),
+                Segment("!", is_safe_to_print=True),
+            ]
+        ),
+    )

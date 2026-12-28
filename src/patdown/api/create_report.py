@@ -1,4 +1,5 @@
 import unicodedata
+from itertools import groupby
 
 import regex
 
@@ -12,17 +13,19 @@ LINE_BREAK_RE = regex.compile(r"\r?\n")
 
 
 def create_report(text: str, errors: list[InjectionError]) -> Report:
-    return Report(attack_patterns=[_create_attack_pattern(text, error) for error in errors])
-
-
-def _create_attack_pattern(text: str, error: InjectionError) -> AttackPattern:
-    return AttackPattern(
-        name=error.error,
-        indicators=[_create_indicator(text, hit) for hit in error.hits],
+    unsafe_indexes = {hit.index for error in errors for hit in error.hits}
+    return Report(
+        attack_patterns=[
+            AttackPattern(
+                name=error.error,
+                indicators=[_create_indicator(text, hit, unsafe_indexes) for hit in error.hits],
+            )
+            for error in errors
+        ]
     )
 
 
-def _create_indicator(text: str, hit: ScanHit) -> Indicator:
+def _create_indicator(text: str, hit: ScanHit, unsafe_indexes: set[int]) -> Indicator:
     line_start = text.rfind("\n", 0, hit.index) + 1
     line_break = LINE_BREAK_RE.search(text, hit.index)
     line_end = line_break.start() if line_break else len(text)
@@ -31,7 +34,14 @@ def _create_indicator(text: str, hit: ScanHit) -> Indicator:
         column=hit.index - line_start + 1,
         codepoint=hit.codepoint,
         character_name=unicodedata.name(hit.char, None),
-        before=[Segment(text[line_start : hit.index])],
-        marked=Segment(text[hit.index]),
-        after=[Segment(text[hit.index + 1 : line_end])],
+        before=_split_by_safety(text, range(line_start, hit.index), unsafe_indexes),
+        marked=Segment(text[hit.index], is_safe_to_print=hit.index not in unsafe_indexes),
+        after=_split_by_safety(text, range(hit.index + 1, line_end), unsafe_indexes),
     )
+
+
+def _split_by_safety(text: str, indexes: range, unsafe_indexes: set[int]) -> list[Segment]:
+    return [
+        Segment("".join(text[index] for index in group), is_safe_to_print=is_safe)
+        for is_safe, group in groupby(indexes, key=lambda index: index not in unsafe_indexes)
+    ]

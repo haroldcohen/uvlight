@@ -4,6 +4,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Segment:
     text: str
+    is_safe_to_print: bool
 
 
 @dataclass(frozen=True)
