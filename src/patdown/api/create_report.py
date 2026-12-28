@@ -10,7 +10,10 @@ def create_report(text: str, errors: list[InjectionError]) -> Report:
 
 
 def _create_attack_pattern(text: str, error: InjectionError) -> AttackPattern:
-    return AttackPattern(indicators=[_create_indicator(text, hit) for hit in error.hits])
+    return AttackPattern(
+        name=error.error,
+        indicators=[_create_indicator(text, hit) for hit in error.hits],
+    )
 
 
 def _create_indicator(text: str, hit: ScanHit) -> Indicator:

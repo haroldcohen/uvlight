@@ -9,6 +9,7 @@ class Indicator:
 
 @dataclass(frozen=True)
 class AttackPattern:
+    name: str
     indicators: list[Indicator]
 
 

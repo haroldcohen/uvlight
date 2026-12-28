@@ -25,3 +25,20 @@ def test_create_report_should_report_the_line_and_column_of_an_indicator(
     [attack_pattern] = report.attack_patterns
     [indicator] = attack_pattern.indicators
     assert_that((indicator.line, indicator.column), equal_to((line, column)))
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        pytest.param("Cyrillic homoglyphs detected", id="in-plain-text"),
+        pytest.param("Cyrillic homoglyphs detected in a punycode label", id="in-a-punycode-label"),
+    ],
+)
+def test_create_report_should_report_the_name_of_an_attack_pattern(name: str) -> None:
+    text = "\N{CYRILLIC SMALL LETTER A}pple"
+    errors = [InjectionError(name, hits=[create_scan_hit(0, text[0])])]
+
+    report = create_report(text, errors)
+
+    [attack_pattern] = report.attack_patterns
+    assert_that(attack_pattern.name, equal_to(name))
