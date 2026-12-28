@@ -9,9 +9,9 @@ from patdown.core.decoded_text import (
     find_original_index,
 )
 from patdown.core.either import Either, Left, Right
+from patdown.core.encoding.bidi_rule import find_bidi_rule_break
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit, create_scan_hit
-from patdown.core.text.encoding_based.bidi_rule import find_bidi_rule_break
 
 # A punycode label ("xn--" then ASCII) is how a domain name carries Unicode
 # through DNS. The browser shows the decoded text, so "xn--pypal-4ve" displays

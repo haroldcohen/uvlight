@@ -2,36 +2,36 @@ from collections.abc import Callable
 from functools import partial
 
 from patdown.core.either import Either, Left, Right
+from patdown.core.encoding.lone_surrogates import scan_for_lone_surrogates
+from patdown.core.encoding.percent_encoding import decode_percent_encoding, move_hits_to_original
 from patdown.core.injection_error import InjectionError
-from patdown.core.path.alternate_data_streams import scan_for_alternate_data_streams
-from patdown.core.path.dot_and_slash_homoglyphs import scan_for_dot_and_slash_homoglyphs
-from patdown.core.path.percent_encoding import decode_percent_encoding, move_hits_to_original
-from patdown.core.path.reserved_device_names import scan_for_reserved_device_names
-from patdown.core.path.rooted import scan_for_rooted_path
-from patdown.core.path.short_names import scan_for_short_names
-from patdown.core.path.trailing_dots_or_spaces import scan_for_trailing_dots_or_spaces
-from patdown.core.path.traversal import scan_for_path_traversal
+from patdown.core.resolution.alternate_data_streams import scan_for_alternate_data_streams
+from patdown.core.resolution.reserved_device_names import scan_for_reserved_device_names
+from patdown.core.resolution.rooted import scan_for_rooted_path
+from patdown.core.resolution.short_names import scan_for_short_names
+from patdown.core.resolution.trailing_dots_or_spaces import scan_for_trailing_dots_or_spaces
+from patdown.core.resolution.traversal import scan_for_path_traversal
 from patdown.core.scan_hit import ScanHit
-from patdown.core.text.encoding_based.lone_surrogates import scan_for_lone_surrogates
-from patdown.core.text.smuggling.control_characters import scan_for_control_character_smuggling
-from patdown.core.text.smuggling.invisible_characters import (
+from patdown.core.smuggling.control_characters import scan_for_control_character_smuggling
+from patdown.core.smuggling.invisible_characters import (
     AllowLegitimateInvisibleCharacters,
     scan_for_invisible_character_smuggling,
 )
-from patdown.core.text.smuggling.tag_characters import scan_for_tag_character_smuggling
-from patdown.core.text.smuggling.variation_selectors import (
+from patdown.core.smuggling.tag_characters import scan_for_tag_character_smuggling
+from patdown.core.smuggling.variation_selectors import (
     AllowLegitimateVariationSelectors,
     scan_for_variation_selector_smuggling,
 )
-from patdown.core.text.spoofing.ascii_folding_homoglyphs import scan_for_ascii_folding_homoglyphs
-from patdown.core.text.spoofing.bidi_controls import scan_for_bidi_spoofing
-from patdown.core.text.spoofing.combining_mark_order import scan_for_misordered_combining_marks
-from patdown.core.text.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
-from patdown.core.text.spoofing.fullwidth import (
+from patdown.core.spoofing.ascii_folding_homoglyphs import scan_for_ascii_folding_homoglyphs
+from patdown.core.spoofing.bidi_controls import scan_for_bidi_spoofing
+from patdown.core.spoofing.combining_mark_order import scan_for_misordered_combining_marks
+from patdown.core.spoofing.cyrillic import scan_for_cyrillic_homoglyphs
+from patdown.core.spoofing.dot_and_slash_homoglyphs import scan_for_dot_and_slash_homoglyphs
+from patdown.core.spoofing.fullwidth import (
     AllowLegitimateFullwidthLetters,
     scan_for_fullwidth_homoglyphs,
 )
-from patdown.core.text.spoofing.math_letters import (
+from patdown.core.spoofing.math_letters import (
     AllowLegitimateMathLetters,
     scan_for_math_letter_homoglyphs,
 )
