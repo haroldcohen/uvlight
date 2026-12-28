@@ -26,9 +26,11 @@ def create_report(text: str, errors: list[InjectionError]) -> Report:
 
 
 def _find_unsafe_indexes(text: str, errors: list[InjectionError]) -> set[int]:
-    indicators = {hit.index for error in errors for hit in error.hits}
+    non_ascii_indicators = {
+        hit.index for error in errors for hit in error.hits if not text[hit.index].isascii()
+    }
     unprintable = {index for index, char in enumerate(text) if not char.isprintable()}
-    return indicators | unprintable
+    return non_ascii_indicators | unprintable
 
 
 def _create_indicator(text: str, hit: ScanHit, unsafe_indexes: set[int]) -> Indicator:

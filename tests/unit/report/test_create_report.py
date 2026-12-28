@@ -219,3 +219,14 @@ def test_create_report_should_report_unprintable_characters_as_unsafe_to_print(c
         Segment("c", is_safe_to_print=True),
     ]
     assert_that(indicator.after, equal_to(expected))
+
+
+def test_create_report_should_report_printable_ascii_indicators_as_safe_to_print() -> None:
+    text = "a/%2e%2e/b"
+    errors = [InjectionError("Path traversal detected", hits=[create_scan_hit(2, "%")])]
+
+    report = create_report(text, errors)
+
+    [attack_pattern] = report.attack_patterns
+    [indicator] = attack_pattern.indicators
+    assert_that(indicator.marked, equal_to(Segment("%", is_safe_to_print=True)))
