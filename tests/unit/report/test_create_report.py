@@ -231,3 +231,31 @@ def test_create_report_should_report_printable_ascii_indicators_as_safe_to_print
     [attack_pattern] = report.attack_patterns
     [indicator] = attack_pattern.indicators
     assert_that(indicator.marked, equal_to(Segment("%", is_safe_to_print=True)))
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "is_cut_at_start", "is_cut_at_end"),
+    [
+        pytest.param(40, 40, False, False, id="line-fits"),
+        pytest.param(41, 40, True, False, id="one-too-many-before"),
+        pytest.param(40, 41, False, True, id="one-too-many-after"),
+    ],
+)
+def test_create_report_should_report_at_most_40_characters_on_each_side_of_an_indicator(
+    before: int, after: int, is_cut_at_start: bool, is_cut_at_end: bool
+) -> None:
+    text = f"Hello\n{'b' * before}\N{CYRILLIC SMALL LETTER A}{'c' * after}\nBye"
+    index = 6 + before
+    errors = [InjectionError("Attack detected", hits=[create_scan_hit(index, text[index])])]
+
+    report = create_report(text, errors)
+
+    [attack_pattern] = report.attack_patterns
+    [indicator] = attack_pattern.indicators
+    assert_that(indicator.column, equal_to(before + 1))
+    assert_that(indicator.before, equal_to([Segment("b" * 40, is_safe_to_print=True)]))
+    assert_that(indicator.after, equal_to([Segment("c" * 40, is_safe_to_print=True)]))
+    assert_that(
+        (indicator.is_cut_at_start, indicator.is_cut_at_end),
+        equal_to((is_cut_at_start, is_cut_at_end)),
+    )
