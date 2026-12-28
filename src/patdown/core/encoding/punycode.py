@@ -1,16 +1,8 @@
-from dataclasses import replace
-
 import regex
 
-from patdown.core.decoded_text import (
-    DecodedLabel,
-    DecodedText,
-    find_label_at,
-    find_original_index,
-)
+from patdown.core.decoded_text import DecodedLabel, DecodedText
 from patdown.core.either import Either, Left, Right
 from patdown.core.encoding.bidi_rule import find_bidi_rule_break
-from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit, create_scan_hit
 
 # A punycode label ("xn--" then ASCII) is how a domain name carries Unicode
@@ -92,25 +84,3 @@ def decode_label(label: str, index: int) -> Either[ScanHit, str]:
     if bidi_rule_break:
         return Left(value=create_scan_hit(index, bidi_rule_break))
     return Right(value=decoded)
-
-
-def locate_in_original_text(error: InjectionError, decoded: DecodedText) -> list[InjectionError]:
-    """Point the hits of an error found in the decoded text back into the original text.
-
-    Hits outside every label keep the error's name; hits inside a label are a
-    second attack, named "... in a punycode label", each at its label's start.
-    """
-    outside: list[ScanHit] = []
-    inside: list[ScanHit] = []
-    for hit in error.hits:
-        label = find_label_at(decoded, hit.index)
-        if label:
-            inside.append(replace(hit, index=label.original.start))
-        else:
-            outside.append(replace(hit, index=find_original_index(decoded, hit.index)))
-    errors: list[InjectionError] = []
-    if outside:
-        errors.append(InjectionError(error.error, hits=outside))
-    if inside:
-        errors.append(InjectionError(f"{error.error} in a punycode label", hits=inside))
-    return errors

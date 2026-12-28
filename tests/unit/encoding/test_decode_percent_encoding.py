@@ -1,7 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown.core.encoding.percent_encoding import DecodedPath, decode_percent_encoding
+from patdown.core.encoding.percent_encoding import PercentDecodedText, decode_percent_encoding
 from patdown.core.scan_hit import ScanHit
 
 # Accepted paths: decode_percent_encoding finds no malformed run.
@@ -19,7 +19,9 @@ from patdown.core.scan_hit import ScanHit
 def test_decode_percent_encoding_should_accept_paths_without_escapes_unchanged(
     path: str,
 ) -> None:
-    expected = DecodedPath(original=path, text=path, origins=tuple(range(len(path))), malformed=())
+    expected = PercentDecodedText(
+        original=path, text=path, origins=tuple(range(len(path))), malformed=()
+    )
     result = decode_percent_encoding(path)
     assert_that(result, equal_to(expected))
 
@@ -45,7 +47,7 @@ def test_decode_percent_encoding_should_accept_paths_without_escapes_unchanged(
 def test_decode_percent_encoding_should_accept_escapes_decoded_until_none_is_left(
     path: str, decoded: str, origins: tuple[int, ...]
 ) -> None:
-    expected = DecodedPath(original=path, text=decoded, origins=origins, malformed=())
+    expected = PercentDecodedText(original=path, text=decoded, origins=origins, malformed=())
     result = decode_percent_encoding(path)
     assert_that(result, equal_to(expected))
 
@@ -66,7 +68,7 @@ def test_decode_percent_encoding_should_accept_escapes_decoded_until_none_is_lef
 def test_decode_percent_encoding_should_detect_runs_that_are_not_utf_8(
     path: str, index: int
 ) -> None:
-    expected = DecodedPath(
+    expected = PercentDecodedText(
         original=path,
         text=path,
         origins=tuple(range(len(path))),
@@ -92,7 +94,7 @@ def test_decode_percent_encoding_should_detect_runs_that_are_not_utf_8(
 def test_decode_percent_encoding_should_detect_malformed_runs_and_decode_the_rest(
     path: str, decoded: str, origins: tuple[int, ...]
 ) -> None:
-    expected = DecodedPath(
+    expected = PercentDecodedText(
         original=path,
         text=decoded,
         origins=origins,

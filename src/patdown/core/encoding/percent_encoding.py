@@ -5,8 +5,8 @@ import regex
 
 from patdown.core.scan_hit import ScanHit, create_scan_hit
 
-# A server or a library may percent-decode a path after it was checked, so
-# "%2e%2e%2f" climbs to the parent folder like "../". The path is decoded
+# A server or a library may percent-decode an input after it was checked, so
+# "%2e%2e%2f" climbs to the parent folder like "../". The text is decoded
 # again and again until nothing changes, so that a double encoded "%252e"
 # decodes too, and the scanners read the result. A run of escapes that is not
 # valid UTF-8 has no honest use: overlong forms such as "%c0%ae" are how old
@@ -16,8 +16,8 @@ PERCENT_ESCAPES_RE = regex.compile(r"(?:%[0-9A-Fa-f]{2})+")
 
 
 @dataclass(frozen=True)
-class DecodedPath:
-    """The original path with its percent escapes decoded, for the scanners to read."""
+class PercentDecodedText:
+    """The original text with its percent escapes decoded, for the scanners to read."""
 
     original: str
     text: str
@@ -25,7 +25,7 @@ class DecodedPath:
     malformed: tuple[ScanHit, ...]  # runs of escapes that are not UTF-8, left as they are
 
 
-def move_hits_to_original(decoded: DecodedPath, hits: Iterable[ScanHit]) -> list[ScanHit]:
+def move_hits_to_original(decoded: PercentDecodedText, hits: Iterable[ScanHit]) -> list[ScanHit]:
     """The hits found in `decoded.text`, moved to the `decoded.original` characters they come from.
 
     A hit inside a decoded run lands on the run's first "%"; hits that land
@@ -35,19 +35,21 @@ def move_hits_to_original(decoded: DecodedPath, hits: Iterable[ScanHit]) -> list
     return list(dict.fromkeys(create_scan_hit(index, decoded.original[index]) for index in origins))
 
 
-def decode_percent_encoding(path: str) -> DecodedPath:
-    decoded = DecodedPath(original=path, text=path, origins=tuple(range(len(path))), malformed=())
+def decode_percent_encoding(text: str) -> PercentDecodedText:
+    decoded = PercentDecodedText(
+        original=text, text=text, origins=tuple(range(len(text))), malformed=()
+    )
     while True:
-        text, origins, malformed = decode_escapes_once(decoded.text)
-        decoded_again = DecodedPath(
-            original=path,
-            text=text,
+        unescaped, origins, malformed = decode_escapes_once(decoded.text)
+        decoded_again = PercentDecodedText(
+            original=text,
+            text=unescaped,
             origins=tuple(decoded.origins[index] for index in origins),
             malformed=tuple(
                 dict.fromkeys(decoded.malformed + tuple(move_hits_to_original(decoded, malformed)))
             ),
         )
-        if text == decoded.text:
+        if unescaped == decoded.text:
             return decoded_again
         decoded = decoded_again
 

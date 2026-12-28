@@ -5,7 +5,12 @@ from patdown.core.allow_legitimate_characters import AllowLegitimateCharacters, 
 from patdown.core.decoded_text import DecodedText
 from patdown.core.either import Either, Left, Right
 from patdown.core.encoding.lone_surrogates import scan_for_lone_surrogates
-from patdown.core.encoding.punycode import decode_punycode, locate_in_original_text
+from patdown.core.encoding.original_text import (
+    locate_in_original_text,
+    move_label_hits_to_original,
+)
+from patdown.core.encoding.percent_encoding import PercentDecodedText, decode_percent_encoding
+from patdown.core.encoding.punycode import decode_punycode
 from patdown.core.injection_error import InjectionError
 from patdown.core.scan_hit import ScanHit
 from patdown.core.smuggling.control_characters import scan_for_control_character_smuggling
@@ -38,20 +43,30 @@ __all__ = ["validate_text"]
 def validate_text(
     text: str, allow: Collection[AllowLegitimateCharacters] = frozenset()
 ) -> Either[list[InjectionError], str]:
-    decoded = decode_punycode(text)
+    unescaped = decode_percent_encoding(text)
+    decoded = decode_punycode(unescaped.text)
     errors: list[InjectionError] = []
+    if unescaped.malformed:
+        errors.append(
+            InjectionError("Malformed percent-encoding detected", hits=list(unescaped.malformed))
+        )
     if decoded.broken_labels:
         errors.append(
-            InjectionError("Malformed punycode detected", hits=list(decoded.broken_labels))
+            InjectionError(
+                "Malformed punycode detected",
+                hits=move_label_hits_to_original(unescaped, list(decoded.broken_labels)),
+            )
         )
-    errors.extend(_find_errors_in_decoded_text(decoded, allow))
+    errors.extend(_find_errors_in_decoded_text(unescaped, decoded, allow))
     if errors:
         return Left(value=errors)
     return Right(value=text)
 
 
 def _find_errors_in_decoded_text(
-    decoded: DecodedText, allow: Collection[AllowLegitimateCharacters]
+    unescaped: PercentDecodedText,
+    decoded: DecodedText,
+    allow: Collection[AllowLegitimateCharacters],
 ) -> list[InjectionError]:
     scanners: list[tuple[Callable[[str], list[ScanHit]], str]] = [
         (scan_for_cyrillic_homoglyphs, "Cyrillic homoglyphs detected"),
@@ -95,5 +110,6 @@ def _find_errors_in_decoded_text(
     for scan, attack in scanners:
         hits = scan(decoded.text)
         if hits:
-            errors.extend(locate_in_original_text(InjectionError(attack, hits=hits), decoded))
+            error = InjectionError(attack, hits=hits)
+            errors.extend(locate_in_original_text(error, unescaped, decoded))
     return errors
