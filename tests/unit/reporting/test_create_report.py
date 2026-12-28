@@ -2,8 +2,8 @@ import pytest
 from hamcrest import assert_that, equal_to
 
 from patdown import InjectionError
-from patdown.api.create_report import create_report
-from patdown.core.report import Report, Segment
+from patdown.core.reporting.create_report import create_report
+from patdown.core.reporting.report import Report, Segment
 from patdown.core.scan_hit import create_scan_hit
 
 

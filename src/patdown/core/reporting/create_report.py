@@ -4,7 +4,7 @@ from itertools import groupby
 import regex
 
 from patdown.core.injection_error import InjectionError
-from patdown.core.report import AttackPattern, Indicator, Report, Segment
+from patdown.core.reporting.report import AttackPattern, Indicator, Report, Segment
 from patdown.core.scan_hit import ScanHit
 
 __all__ = ["create_report"]

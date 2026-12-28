@@ -1,8 +1,8 @@
 from collections.abc import Callable
 
-from patdown.api.create_report import create_report
 from patdown.core.injection_error import InjectionError
-from patdown.core.report import Report
+from patdown.core.reporting.create_report import create_report
+from patdown.core.reporting.report import Report
 
 __all__ = ["ReportView", "present_report"]
 

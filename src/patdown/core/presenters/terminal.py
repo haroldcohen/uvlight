@@ -1,4 +1,4 @@
-from patdown.core.report import AttackPattern, Indicator, Report, Segment
+from patdown.core.reporting.report import AttackPattern, Indicator, Report, Segment
 from patdown.core.scan_hit import format_codepoint
 
 __all__ = ["present_as_terminal_output"]
