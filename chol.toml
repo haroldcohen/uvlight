@@ -18,7 +18,7 @@ name = "patdown"
 #   provider = "none": no git at all (remove [project.agents.claude.git] then).
 [project.vcs]
 provider = "github"
-url = "git@github.com:haroldcohen/patdown.git"
+url = "git@github.com:haroldcohen/uvlight.git"
 
 # Tools installed in the sandbox (catalog: lib/tools.toml). Requirements and the
 # network rules each tool needs are added automatically: go brings
