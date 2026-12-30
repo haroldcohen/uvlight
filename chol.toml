@@ -51,6 +51,39 @@ allow = []
 ask = []
 deny = []
 
+# Skills, by public GitHub repository: owner.repo = [{ path = "path/skill-dir", commit = "" }]
+#   path    the folder holding SKILL.md (optional: the repository root by default, the
+#           skill is then named after the repository); quote a repo with a dot: owner."my.repo"
+#   commit  optional: "" follows the latest commit of the default branch, a full
+#           commit id (40 characters) fixes it
+# chol plan shows the skills to install or update (on the host, no sandbox network
+# rule), chol apply and chol create copy them to .claude/skills/<skill-dir>/ in the
+# project. The agent is denied editing them. Skills are instructions for the agent
+# from a third party: read them, and their changes, before committing them.
+# A skill that needs packages (written as a table, below):
+#   requires      ["dev-kits.python.uv"]: uv installs them (enable it in [smart.dev-kits])
+#   dependencies  "https://github.com/owner/repo@<full commit id>" (the package is named
+#                 after the repository), "name @ https://github.com/owner/repo@<commit>",
+#                 or "name==version" (PyPI). The first is the uv tool, the others share
+#                 its environment; all their commands go on the PATH.
+#   overrides     same forms: replace a package wherever it is required.
+# chol create installs them in the sandbox, with read-only git fetch rules for their
+# repositories. A change needs a recreate (chol plan shows it).
+# [smart.agents.skills]
+# obra.superpowers = [
+#  {path = "skills/verification-before-completion", commit = "3be5aad3dd2400ef23b15680969f4bcd3b6d7b8b"},
+# ]
+
+[[smart.agents.skills.unclebob.ub-mode]]
+commit = "3da62bf3fcfd2034de41f30d920d2739e566171f"
+requires = ["dev-kits.python.uv"]
+dependencies = [
+ "https://github.com/unclebob/crapper@fdd0c01387e4211c74b23c2cdd11c06d90883838",
+ "https://github.com/unclebob/dryer@ad371d460854b937039410d2c3889a4da94a753a",
+ "https://github.com/unclebob/mutator@264dc965fa79b60942018143e7e323b517635a69",
+]
+overrides = ["tree-sitter-language-pack==1.9.1"]
+
 # Smart: higher-level options, turned into network rules by chol.
 # networks: groups of hosts and IP ranges to deny, by key, from the register
 # lib/smart_registers/networks/ ("deny" is the only value). A key left out keeps

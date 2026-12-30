@@ -78,7 +78,8 @@
       "Edit(./.vscode/**)",
       "Edit(./.idea/**)",
       "Edit(./AGENTS.md)",
-      "Edit(./**/AGENTS.md)"
+      "Edit(./**/AGENTS.md)",
+      "Edit(./.claude/skills/ub-mode/**)"
     ],
     "disableBypassPermissionsMode": "disable"
   },
