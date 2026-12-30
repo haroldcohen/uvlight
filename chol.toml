@@ -8,7 +8,7 @@
 # Sandbox name, also the kit folder name (~/.local/share/chol/kits/<name>/ on the host).
 # Lowercase letters, digits, '.', '_' or '-'.
 [project]
-name = "patdown"
+name = "uvlight"
 
 # Version control.
 #   provider = "github": chol create checks that origin is this repository and
@@ -19,6 +19,9 @@ name = "patdown"
 [project.vcs]
 provider = "github"
 url = "git@github.com:haroldcohen/uvlight.git"
+
+[project.agents]
+enabled = ["claude"]
 
 # Tools installed in the sandbox (catalog: lib/tools.toml). Requirements and the
 # network rules each tool needs are added automatically: go brings
