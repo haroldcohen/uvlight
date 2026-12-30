@@ -14,13 +14,16 @@ Detects attacks hidden in text:
 ```python
 from uvlight import AllowLegitimateColons, Left, Right, validate
 
-match validate("../../etc/passwd"):
+print("paypal.com" == "pаypal.com")
+# False
+
+match validate("pаypal.com"):
     case Right(value=text):
         print("clean:", text)
     case Left(value=errors):
         for error in errors:
             print(error.error, [hit.index for hit in error.hits])
-# Path traversal detected [0, 3]
+# Cyrillic homoglyphs detected [1]
 ```
 
 `validate` checks for every attack, so ordinary text can be rejected: a colon can open an NTFS
@@ -34,13 +37,13 @@ validate("Note: call me back", allow={AllowLegitimateColons.COLON})  # Right
 ## Command line
 
 ```console
-$ uvlight check "../notes"
+$ uvlight check "pаypal.com"
 1 attack pattern, 1 indicator
 
-Path traversal detected
-  1:1  U+002E  FULL STOP
-       ../notes
-       ^
+Cyrillic homoglyphs detected
+  1:2  U+0430  CYRILLIC SMALL LETTER A
+       p<U+0430>ypal.com
+        ^^^^^^^^
 $ echo "some text" | uvlight check -
 No attack patterns found.
 $ uvlight check --allow colons --allow trailing-dots-and-spaces "Note: see you tomorrow."
