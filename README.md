@@ -37,21 +37,21 @@ validate("Note: call me back", allow={AllowLegitimateColons.COLON})  # Right
 ## Command line
 
 ```console
-$ uvlight check "pаypal.com"
+$ uvlight reveal "pаypal.com"
 1 attack pattern, 1 indicator
 
 Cyrillic homoglyphs detected
   1:2  U+0430  CYRILLIC SMALL LETTER A
        p<U+0430>ypal.com
         ^^^^^^^^
-$ echo "some text" | uvlight check -
+$ echo "some text" | uvlight reveal -
 No attack patterns found.
-$ uvlight check --allow colons --allow trailing-dots-and-spaces "Note: see you tomorrow."
+$ uvlight reveal --allow colons --allow trailing-dots-and-spaces "Note: see you tomorrow."
 No attack patterns found.
 ```
 
 It exits with 0 when the text is clean, 1 when it finds an attack, and 2 on wrong usage.
-`uvlight check --help` lists the names `--allow` takes.
+`uvlight reveal --help` lists the names `--allow` takes.
 
 ## Development
 

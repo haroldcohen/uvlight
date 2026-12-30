@@ -3,18 +3,18 @@ import subprocess
 from hamcrest import assert_that, contains_string, equal_to
 
 
-def test_check_should_report_an_attack_in_a_text_passed_as_an_argument() -> None:
+def test_reveal_should_report_an_attack_in_a_text_passed_as_an_argument() -> None:
     result = subprocess.run(
-        ["uvlight", "check", "../../etc/passwd"], capture_output=True, text=True, check=False
+        ["uvlight", "reveal", "../../etc/passwd"], capture_output=True, text=True, check=False
     )
 
     assert_that(result.stdout, contains_string("Path traversal detected"))
     assert_that(result.returncode, equal_to(1))
 
 
-def test_check_should_report_an_attack_in_a_text_passed_through_standard_input() -> None:
+def test_reveal_should_report_an_attack_in_a_text_passed_through_standard_input() -> None:
     result = subprocess.run(
-        ["uvlight", "check", "-"],
+        ["uvlight", "reveal", "-"],
         input="../../etc/passwd",
         capture_output=True,
         text=True,
@@ -25,11 +25,11 @@ def test_check_should_report_an_attack_in_a_text_passed_through_standard_input()
     assert_that(result.returncode, equal_to(1))
 
 
-def test_check_should_report_no_attack_when_allowing_legitimate_characters() -> None:
+def test_reveal_should_report_no_attack_when_allowing_legitimate_characters() -> None:
     result = subprocess.run(
         [
             "uvlight",
-            "check",
+            "reveal",
             "--allow",
             "colons",
             "--allow",

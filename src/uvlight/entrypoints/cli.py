@@ -43,9 +43,9 @@ def main() -> int:
 def _parse_arguments() -> Namespace:
     parser = ArgumentParser(prog="uvlight")
     commands = parser.add_subparsers(required=True, metavar="command")
-    check = commands.add_parser("check", help="report the attacks found in a text")
-    check.add_argument("text", help='the text to check, or "-" to read it from standard input')
-    check.add_argument(
+    reveal = commands.add_parser("reveal", help="report the attacks found in a text")
+    reveal.add_argument("text", help='the text to check, or "-" to read it from standard input')
+    reveal.add_argument(
         "--allow",
         action="append",
         choices=ALLOWING_FLAGS,
