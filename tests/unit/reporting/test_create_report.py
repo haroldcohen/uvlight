@@ -1,10 +1,10 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError
-from patdown.core.reporting.create_report import create_report
-from patdown.core.reporting.report import Report, Segment
-from patdown.core.scan_hit import create_scan_hit
+from uvlight import InjectionError
+from uvlight.core.reporting.create_report import create_report
+from uvlight.core.reporting.report import Report, Segment
+from uvlight.core.scan_hit import create_scan_hit
 
 
 @pytest.mark.parametrize(

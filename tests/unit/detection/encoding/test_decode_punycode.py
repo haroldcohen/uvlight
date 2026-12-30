@@ -1,9 +1,9 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown.core.detection.encoding.decoded_text import DecodedLabel, DecodedText
-from patdown.core.detection.encoding.punycode import decode_punycode
-from patdown.core.scan_hit import ScanHit
+from uvlight.core.detection.encoding.decoded_text import DecodedLabel, DecodedText
+from uvlight.core.detection.encoding.punycode import decode_punycode
+from uvlight.core.scan_hit import ScanHit
 
 # Accepted text: decode_punycode finds no broken label.
 

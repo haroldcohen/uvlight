@@ -1,11 +1,11 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError
-from patdown.core.reporting.create_report import create_report
-from patdown.core.reporting.presenters.terminal import present_as_terminal_output
-from patdown.core.reporting.report import AttackPattern, Indicator, Report, Segment
-from patdown.core.scan_hit import create_scan_hit
+from uvlight import InjectionError
+from uvlight.core.reporting.create_report import create_report
+from uvlight.core.reporting.presenters.terminal import present_as_terminal_output
+from uvlight.core.reporting.report import AttackPattern, Indicator, Report, Segment
+from uvlight.core.scan_hit import create_scan_hit
 
 
 def test_present_as_terminal_output_should_report_no_attack_patterns_found() -> None:

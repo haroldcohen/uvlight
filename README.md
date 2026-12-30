@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/haroldcohen/patdown/main/docs/assets/patdown-logo.svg">
-    <img src="https://raw.githubusercontent.com/haroldcohen/patdown/main/docs/assets/patdown-logo-light.svg" alt="patdown" width="480">
-  </picture>
+  <img src="https://raw.githubusercontent.com/haroldcohen/uvlight/main/docs/assets/uvlight-logo.svg" alt="uvlight" width="480">
 </h1>
 
 Detects attacks hidden in text:
@@ -15,7 +12,7 @@ Detects attacks hidden in text:
 ## Library
 
 ```python
-from patdown import AllowLegitimateColons, Left, Right, validate
+from uvlight import AllowLegitimateColons, Left, Right, validate
 
 match validate("../../etc/passwd"):
     case Right(value=text):
@@ -37,21 +34,21 @@ validate("Note: call me back", allow={AllowLegitimateColons.COLON})  # Right
 ## Command line
 
 ```console
-$ patdown check "../notes"
+$ uvlight check "../notes"
 1 attack pattern, 1 indicator
 
 Path traversal detected
   1:1  U+002E  FULL STOP
        ../notes
        ^
-$ echo "some text" | patdown check -
+$ echo "some text" | uvlight check -
 No attack patterns found.
-$ patdown check --allow colons --allow trailing-dots-and-spaces "Note: see you tomorrow."
+$ uvlight check --allow colons --allow trailing-dots-and-spaces "Note: see you tomorrow."
 No attack patterns found.
 ```
 
 It exits with 0 when the text is clean, 1 when it finds an attack, and 2 on wrong usage.
-`patdown check --help` lists the names `--allow` takes.
+`uvlight check --help` lists the names `--allow` takes.
 
 ## Development
 
@@ -66,6 +63,6 @@ pre-commit install      # enable git hooks
 
 ## License
 
-[Apache License 2.0](https://github.com/haroldcohen/patdown/blob/main/LICENSE). If you redistribute Patdown, keep the [NOTICE](https://github.com/haroldcohen/patdown/blob/main/NOTICE)
-file. Forks may not use the name "patdown" in a way that suggests they are Patdown or
+[Apache License 2.0](https://github.com/haroldcohen/uvlight/blob/main/LICENSE). If you redistribute Uvlight, keep the [NOTICE](https://github.com/haroldcohen/uvlight/blob/main/NOTICE)
+file. Forks may not use the name "uvlight" in a way that suggests they are Uvlight or
 endorsed by it.

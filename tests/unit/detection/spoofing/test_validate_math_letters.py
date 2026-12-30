@@ -1,7 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import AllowLegitimateMathLetters, InjectionError, Left, Right, ScanHit, validate
+from uvlight import AllowLegitimateMathLetters, InjectionError, Left, Right, ScanHit, validate
 
 BOLD_PAYPAL = (
     "\N{MATHEMATICAL BOLD SMALL P}\N{MATHEMATICAL BOLD SMALL A}"

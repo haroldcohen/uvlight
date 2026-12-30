@@ -1,7 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import (
+from uvlight import (
     AllowLegitimateInvisibleCharacters,
     AllowLegitimateVariationSelectors,
     InjectionError,

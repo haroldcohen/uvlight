@@ -1,7 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Left, Right, ScanHit, validate
+from uvlight import InjectionError, Left, Right, ScanHit, validate
 
 # Accepted text: validate returns Right.
 
@@ -11,7 +11,7 @@ from patdown import InjectionError, Left, Right, ScanHit, validate
     [
         pytest.param("secret office key", id="ASCII letters"),
         pytest.param("Stra\N{LATIN SMALL LETTER SHARP S}e", id="SHARP S: German spelling"),
-        pytest.param("Patdown\N{TRADE MARK SIGN}", id="TRADE MARK SIGN"),
+        pytest.param("Uvlight\N{TRADE MARK SIGN}", id="TRADE MARK SIGN"),
         pytest.param("m\N{SUPERSCRIPT TWO}", id="SUPERSCRIPT TWO"),
         pytest.param("\N{CIRCLED DIGIT ONE} first", id="CIRCLED DIGIT ONE"),
         pytest.param("\N{SQUARED HV}", id="SQUARED HV: squared word, not a squared letter"),

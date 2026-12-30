@@ -1,5 +1,5 @@
 [project]
-name = "patdown"
+name = "uvlight"
 dynamic = ["version"]
 description = "Detect spoofing, smuggling and path attacks hidden in text"
 readme = "README.md"
@@ -32,11 +32,11 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/haroldcohen/patdown"
-Issues = "https://github.com/haroldcohen/patdown/issues"
+Repository = "https://github.com/haroldcohen/uvlight"
+Issues = "https://github.com/haroldcohen/uvlight/issues"
 
 [project.scripts]
-patdown = "patdown.entrypoints.cli:main"
+uvlight = "uvlight.entrypoints.cli:main"
 
 [dependency-groups]
 dev = [
@@ -58,13 +58,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.version]
-path = "src/patdown/__init__.py"
+path = "src/uvlight/__init__.py"
 
 [tool.hatch.build.targets.sdist]
 only-include = ["src", "tests", "README.md", "LICENSE", "NOTICE"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/patdown"]
+packages = ["src/uvlight"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -72,7 +72,7 @@ addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importli
 xfail_strict = true
 
 [tool.coverage.run]
-source = ["patdown"]
+source = ["uvlight"]
 branch = true
 
 [tool.coverage.report]
@@ -98,5 +98,5 @@ ignore = ["PLR2004"]
 python_version = "3.15"
 strict = true
 mypy_path = "src"
-packages = ["patdown"]
+packages = ["uvlight"]
 warn_unreachable = true

@@ -1,4 +1,4 @@
-# patdown
+# uvlight
 
 - Commit straight to `main`. No git branches.
 - Check with `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy src tests`, `uv run pytest`.

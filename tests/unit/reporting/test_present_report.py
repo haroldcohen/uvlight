@@ -1,7 +1,7 @@
 from hamcrest import assert_that, equal_to
 
-from patdown import InjectionError, Report, present_report
-from patdown.core.scan_hit import create_scan_hit
+from uvlight import InjectionError, Report, present_report
+from uvlight.core.scan_hit import create_scan_hit
 
 
 def test_present_report_should_report_through_the_given_view() -> None:

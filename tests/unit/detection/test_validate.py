@@ -1,7 +1,7 @@
 import pytest
 from hamcrest import assert_that, equal_to
 
-from patdown import Either, InjectionError, Left, Right, ScanHit, validate
+from uvlight import Either, InjectionError, Left, Right, ScanHit, validate
 
 # Accepted text: validate returns Right.
 
