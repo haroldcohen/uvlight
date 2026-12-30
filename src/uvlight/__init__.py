@@ -17,7 +17,7 @@ from uvlight.core.reporting.present_report import ReportView, present_report
 from uvlight.core.reporting.report import AttackPattern, Indicator, Report, Segment
 from uvlight.core.scan_hit import ScanHit
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AllowLegitimateCharacters",
